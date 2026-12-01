@@ -1,0 +1,64 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { Photo } from '../../lib/types';
+import { Memories } from './Memories';
+
+vi.mock('./PrivatePhoto', () => ({
+  PrivatePhoto: ({ label }: { label: string }) => <div>{label}</div>,
+}));
+
+const photos: Photo[] = [
+  {
+    id: 'hero-her-1',
+    placement: 'opening',
+    month: null,
+    order: 1,
+    caption: null,
+    altText: 'Her portrait',
+  },
+  {
+    id: 'hero-her-2',
+    placement: 'opening',
+    month: null,
+    order: 2,
+    caption: null,
+    altText: 'Her portrait',
+  },
+  {
+    id: 'hero-together',
+    placement: 'opening',
+    month: null,
+    order: 3,
+    caption: null,
+    altText: 'Together',
+  },
+  {
+    id: 'month-01',
+    placement: 'monthly',
+    month: 1,
+    order: 1,
+    caption: 'Our first walk.',
+    altText: 'January',
+  },
+  {
+    id: 'month-02',
+    placement: 'monthly',
+    month: 2,
+    order: 2,
+    caption: 'A quiet afternoon.',
+    altText: 'February',
+  },
+];
+
+describe('monthly memories', () => {
+  it('moves by button and keyboard without going past the final month', () => {
+    render(<Memories photos={photos} openingNote="A private note." token="test" />);
+    expect(screen.getByRole('heading', { name: 'January' })).toBeInTheDocument();
+    expect(screen.getByText('Our first walk.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(screen.getByRole('heading', { name: 'February' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+    fireEvent.keyDown(screen.getByLabelText(/Monthly photo slider/), { key: 'ArrowLeft' });
+    expect(screen.getByRole('heading', { name: 'January' })).toBeInTheDocument();
+  });
+});

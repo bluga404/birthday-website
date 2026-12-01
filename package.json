@@ -1,0 +1,65 @@
+{
+  "name": "birthday-website",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A private birthday keepsake with an invited wish book",
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:web\" \"npm:dev:api\"",
+    "dev:web": "vite --host 127.0.0.1",
+    "dev:api": "wrangler dev --local",
+    "build": "npm run types:worker && tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit && vite build",
+    "test": "vitest run --config vite.config.ts && vitest run --config vitest.worker.config.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "types:worker": "wrangler types",
+    "check:worker": "wrangler deploy --dry-run",
+    "db:migrate:local": "wrangler d1 migrations apply birthday-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply birthday-db --remote",
+    "deploy:api": "wrangler deploy",
+    "prepare:secrets": "node scripts/prepare-secrets.mjs",
+    "deploy:secrets": "node scripts/verify-secrets.mjs && wrangler secret bulk private/secrets.json",
+    "upload:content": "node scripts/upload-private-content.mjs",
+    "export:backup": "node scripts/export-backup.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bluga404/birthday-website.git"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/bluga404/birthday-website/issues"
+  },
+  "homepage": "https://bluga404.github.io/birthday-website/",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.2",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261129.1": true
+  }
+}
