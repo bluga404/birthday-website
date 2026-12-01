@@ -243,6 +243,7 @@ export function App() {
       <main>
         <Memories
           photos={experience.photos}
+          heroTitle={experience.heroTitle}
           openingNote={experience.openingNote}
           token={auth.token}
         />

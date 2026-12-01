@@ -4,6 +4,7 @@ import type { Feedback, Wish, WishStatus } from '../../lib/types';
 
 type Readiness = {
   ready: boolean;
+  heroTitleReady: boolean;
   openingNoteReady: boolean;
   missingPhotos: string[];
   photoCount: number;
@@ -73,6 +74,10 @@ export function AdminPanel({ token, revealed, onLock }: Props) {
         <div>
           <span>Content ready</span>
           <strong>{readiness?.ready ? 'Yes' : 'Not yet'}</strong>
+        </div>
+        <div>
+          <span>Opening headline</span>
+          <strong>{readiness?.heroTitleReady ? 'Ready' : 'Missing'}</strong>
         </div>
         <div>
           <span>Opening note</span>

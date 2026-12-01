@@ -80,10 +80,13 @@ export const reviewWish = (token: string, id: string, status: 'approved' | 'reje
   });
 
 export const getReadiness = (token: string) =>
-  call<{ ready: boolean; openingNoteReady: boolean; missingPhotos: string[]; photoCount: number }>(
-    '/api/admin/readiness',
-    { token },
-  );
+  call<{
+    ready: boolean;
+    heroTitleReady: boolean;
+    openingNoteReady: boolean;
+    missingPhotos: string[];
+    photoCount: number;
+  }>('/api/admin/readiness', { token });
 
 export const getFeedback = (token: string) =>
   call<{ feedback: Feedback | null }>('/api/feedback', { token });

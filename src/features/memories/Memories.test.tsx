@@ -52,7 +52,14 @@ const photos: Photo[] = [
 
 describe('monthly memories', () => {
   it('moves by button and keyboard without going past the final month', () => {
-    render(<Memories photos={photos} openingNote="A private note." token="test" />);
+    render(
+      <Memories
+        photos={photos}
+        heroTitle="A story for you."
+        openingNote="A private note."
+        token="test"
+      />,
+    );
     expect(screen.getByRole('heading', { name: 'January' })).toBeInTheDocument();
     expect(screen.getByText('Our first walk.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));

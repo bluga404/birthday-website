@@ -49,11 +49,18 @@ if (!existsSync(contentPath)) fail(`Create ${contentPath} from content.example.j
 if (!existsSync(photosDir)) fail(`Create ${photosDir} and add the 15 portraits first.`);
 
 const content = JSON.parse(readFileSync(contentPath, 'utf8'));
+if (typeof content.heroTitle !== 'string' || !content.heroTitle.trim()) {
+  fail('content.json needs a nonempty heroTitle.');
+}
 if (typeof content.openingNote !== 'string' || !content.openingNote.trim()) {
   fail('content.json needs a nonempty openingNote.');
 }
-if (!local && content.openingNote.trim() === 'Write your own short note here.') {
-  fail('Replace the example opening note before uploading to the live site.');
+if (
+  !local &&
+  (content.heroTitle.trim() === 'Write your own short headline here.' ||
+    content.openingNote.trim() === 'Write your own short note here.')
+) {
+  fail('Replace the example headline and opening note before uploading to the live site.');
 }
 if (!content.photos || typeof content.photos !== 'object' || Array.isArray(content.photos)) {
   fail('content.json needs a photos object.');
@@ -96,6 +103,7 @@ for (const item of uploads) {
 }
 
 const statements = [
+  `INSERT INTO site_content (key, value, updated_at) VALUES ('hero_title', ${sql(content.heroTitle.trim())}, ${Date.now()}) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;`,
   `INSERT INTO site_content (key, value, updated_at) VALUES ('opening_note', ${sql(content.openingNote.trim())}, ${Date.now()}) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;`,
   ...uploads.map(
     ({ id, contentType, metadata }) =>

@@ -31,13 +31,13 @@ For example, `private/photos/hero-her-1.webp` and `private/photos/month-12.jpg` 
 
 ## Your writing
 
-Copy [content.example.json](content.example.json) to `private/content.json`. Replace `openingNote` with your short note. Add a brief, descriptive `altText` for every photo. Monthly `caption` values are optional; leave them empty if you prefer the month and photo to speak for themselves. Do not add private writing to `src/`, `public/`, or `index.html`.
+Copy [content.example.json](content.example.json) to `private/content.json`. Replace `heroTitle` with your short opening headline and `openingNote` with your note. Add a brief, descriptive `altText` for every photo. Monthly `caption` values are optional; leave them empty if you prefer the month and photo to speak for themselves. Do not add private writing to `src/`, `public/`, or `index.html`.
 
 The interface is in English. Your note and contributors' wishes can use natural language and emoji.
 
 ## Passphrases and invitation
 
-Prepare a personal passphrase to give her at **23:00 WIB on December 6**. Keep it distinct from your owner passphrase. I will generate the owner passphrase, shared invitation token, and session signing secret locally; see [README.md](README.md) for the ignored secret file and deployment commands. Give contributors only their shared wish link. Send her the site link around **23:50 WIB**, without the contributor token.
+Prepare a personal passphrase to give her at **23:00 WIB on December 6**. Keep it distinct from your owner passphrase. The owner passphrase, shared invitation token, and session signing secret are already generated in the ignored `private/secrets.json`; see [README.md](README.md) for deployment. Give contributors only their shared wish link. Send her the site link around **23:50 WIB**, without the contributor token.
 
 ## When the files are ready
 

@@ -27,6 +27,7 @@ export type Wish = {
 };
 
 export type Experience = {
+  heroTitle: string;
   openingNote: string;
   photos: Photo[];
   wishes: Wish[];

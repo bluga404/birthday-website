@@ -248,18 +248,20 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     await requireRole(request, env, now, ['recipient', 'owner']);
     requireReveal(now);
 
-    const [copy, photoResult, wishResult] = await Promise.all([
-      env.DB.prepare('SELECT value FROM site_content WHERE key = ?')
-        .bind('opening_note')
-        .first<{ value: string }>(),
+    const [copyResult, photoResult, wishResult] = await Promise.all([
+      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
+        .bind('hero_title', 'opening_note')
+        .all<{ key: string; value: string }>(),
       env.DB.prepare('SELECT * FROM photos ORDER BY placement, display_order').all<PhotoRow>(),
       env.DB.prepare(
         "SELECT * FROM wishes WHERE status = 'approved' ORDER BY submitted_at, id",
       ).all<WishRow>(),
     ]);
 
+    const copy = new Map(copyResult.results.map((item) => [item.key, item.value]));
     return json({
-      openingNote: copy?.value ?? '',
+      heroTitle: copy.get('hero_title') ?? '',
+      openingNote: copy.get('opening_note') ?? '',
       photos: photoResult.results.map((photo) => ({
         id: photo.id,
         placement: photo.placement,
@@ -326,23 +328,30 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
 
   if (request.method === 'GET' && path === '/api/admin/readiness') {
     await requireRole(request, env, now, ['owner']);
-    const [note, photos, stored] = await Promise.all([
-      env.DB.prepare('SELECT value FROM site_content WHERE key = ?')
-        .bind('opening_note')
-        .first<{ value: string }>(),
+    const [copyResult, photos, stored] = await Promise.all([
+      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
+        .bind('hero_title', 'opening_note')
+        .all<{ key: string; value: string }>(),
       env.DB.prepare(
         'SELECT id, object_key, caption FROM photos ORDER BY display_order',
       ).all<PhotoRow>(),
       env.PHOTOS.list({ limit: 1000 }),
     ]);
     const storedKeys = new Set(stored.keys.map((item) => item.name));
+    const copy = new Map(copyResult.results.map((item) => [item.key, item.value]));
+    const heroTitleReady = Boolean(copy.get('hero_title')?.trim());
+    const openingNoteReady = Boolean(copy.get('opening_note')?.trim());
     const missingPhotos = photos.results
       .filter((photo) => !storedKeys.has(photo.object_key))
       .map((photo) => photo.id);
     return json({
       ready:
-        Boolean(note?.value.trim()) && missingPhotos.length === 0 && photos.results.length === 15,
-      openingNoteReady: Boolean(note?.value.trim()),
+        heroTitleReady &&
+        openingNoteReady &&
+        missingPhotos.length === 0 &&
+        photos.results.length === 15,
+      heroTitleReady,
+      openingNoteReady,
       missingPhotos,
       photoCount: photos.results.length,
     });

@@ -168,6 +168,31 @@ describe('birthday boundaries and private access', () => {
     expect(((await status.json()) as { revealed: boolean }).revealed).toBe(true);
   });
 
+  it('requires the private headline, note, and all 15 photos for content readiness', async () => {
+    const owner = await signIn('owner', REVEAL_AT - 60_000);
+    const before = await at('/api/admin/readiness', REVEAL_AT - 60_000, 'GET', undefined, owner);
+    expect(((await before.json()) as { ready: boolean }).ready).toBe(false);
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('hero_title', 'Our year together', REVEAL_AT)
+      .run();
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('opening_note', 'A private note', REVEAL_AT)
+      .run();
+    const photoRows = await env.DB.prepare('SELECT object_key FROM photos').all<{
+      object_key: string;
+    }>();
+    await Promise.all(photoRows.results.map((row) => env.PHOTOS.put(row.object_key, 'test-photo')));
+    const after = await at('/api/admin/readiness', REVEAL_AT - 60_000, 'GET', undefined, owner);
+    const readiness = (await after.json()) as {
+      ready: boolean;
+      heroTitleReady: boolean;
+      openingNoteReady: boolean;
+    };
+    expect(readiness.ready).toBe(true);
+    expect(readiness.heroTitleReady).toBe(true);
+    expect(readiness.openingNoteReady).toBe(true);
+  });
+
   it('keeps approved wishes while cleanup removes pending and rejected ones', async () => {
     await env.DB.prepare(
       'INSERT INTO wishes (id, display_name, message, status, submitted_at) VALUES (?, ?, ?, ?, ?)',
