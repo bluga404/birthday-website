@@ -5,6 +5,7 @@ import { AdminPanel } from '../features/admin/AdminPanel';
 import { ReplyForm } from '../features/feedback/ReplyForm';
 import { Letters } from '../features/letters/Letters';
 import { Memories } from '../features/memories/Memories';
+import { clearPrivatePhotoCache } from '../features/memories/photoCache';
 import { Entrance } from '../features/reveal/Entrance';
 import { WishCards } from '../features/wishes/WishCards';
 import { WishForm } from '../features/wishes/WishForm';
@@ -32,6 +33,10 @@ export function App() {
   const [loginError, setLoginError] = useState<string | null>(null);
   const [experience, setExperience] = useState<Experience | null>(null);
   const [experienceError, setExperienceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!auth) clearPrivatePhotoCache();
+  }, [auth]);
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -127,6 +132,7 @@ export function App() {
   }
 
   function lock() {
+    clearPrivatePhotoCache();
     setAuth(null);
     setExperience(null);
     setExperienceError(null);

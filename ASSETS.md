@@ -4,7 +4,7 @@ Put all personal material in the ignored `private/` folder. Nothing from that fo
 
 ## 15 portrait photos
 
-Create `private/photos/` and use **one file for each name below**. Supported extensions are `.webp`, `.jpg`, `.jpeg`, and `.png`; the upload command accepts a different supported extension per photo. Each file must be under 5 MB. Aim for roughly 1200–1600 pixels on the long side and preferably under 1 MB for comfortable mobile loading.
+Create `private/photos/` and use **one file for each name below**. Supported extensions are `.webp`, `.jpg`, `.jpeg`, and `.png`; the upload command accepts a different supported extension per photo. Each file must be under 5 MB. Prefer compressed WebP portraits around 1200–1600 pixels on the long side for comfortable mobile loading. The current 14 photos are optimized WebP copies; the original JPEGs are backed up privately.
 
 | Opening collage | Filename stem   | Content               |
 | --------------- | --------------- | --------------------- |

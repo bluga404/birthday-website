@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getPrivatePhoto } from '../../lib/api';
 import type { Photo } from '../../lib/types';
+import { loadPrivatePhoto } from './photoCache';
 
 type Props = { photo: Photo; token: string; label: string; className?: string };
 
@@ -10,17 +10,14 @@ export function PrivatePhoto({ photo, token, label, className = '' }: Props) {
 
   useEffect(() => {
     let active = true;
-    let objectUrl: string | null = null;
     setUrl(null);
     setFailed(false);
 
     if (photo.available === false) return;
 
-    getPrivatePhoto(token, photo.id)
-      .then((blob) => {
-        objectUrl = URL.createObjectURL(blob);
+    loadPrivatePhoto(token, photo.id)
+      .then((objectUrl) => {
         if (active) setUrl(objectUrl);
-        else URL.revokeObjectURL(objectUrl);
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -28,7 +25,6 @@ export function PrivatePhoto({ photo, token, label, className = '' }: Props) {
 
     return () => {
       active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [photo.id, photo.available, token]);
 

@@ -12,6 +12,8 @@ A small private birthday website for December 7, 2026. The public React/Vite she
 
 The API enforces the actual 2026 WIB cutoff and reveal. Automated tests inject boundary times to rehearse behavior before the date arrives. A page refresh clears the browser's in-memory access token, while changing tabs keeps it.
 
+Protected photo responses use `Cache-Control: private, no-store`. During one unlocked visit, the frontend keeps fetched photos in memory and preloads nearby monthly slides; locking or refreshing clears that in-memory cache. This avoids repeat downloads while moving through the slider without storing private portraits in the persistent browser cache.
+
 ## Prepare and upload private content
 
 Write the three private tap-to-open letters in the `letters` array of the ignored `private/content.json`. They reach the recipient site only when all three bodies are complete and uploaded; see [ASSETS.md](ASSETS.md).
