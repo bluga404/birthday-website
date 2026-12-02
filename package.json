@@ -17,6 +17,7 @@
     "db:migrate:local": "wrangler d1 migrations apply birthday-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply birthday-db --remote",
     "deploy:api": "wrangler deploy",
+    "publish:pages": "npm run test && npm run lint && npm run build && node scripts/publish-pages.mjs",
     "prepare:secrets": "node scripts/prepare-secrets.mjs",
     "prepare:links": "node scripts/write-share-links.mjs",
     "deploy:secrets": "node scripts/verify-secrets.mjs && wrangler secret bulk private/secrets.json",
