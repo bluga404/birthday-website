@@ -16,7 +16,7 @@ Protected photo responses use `Cache-Control: private, no-store`. Once access is
 
 ## Prepare and upload private content
 
-Write your one private tap-to-open letter in the `letters` array of the ignored `private/content.json`. It reaches the recipient site only when its body is complete and uploaded; see [ASSETS.md](ASSETS.md).
+Write your one private tap-to-open letter and the scripture quote in the ignored `private/content.json`. They reach the recipient site only when complete and uploaded; see [ASSETS.md](ASSETS.md). Keep personal writing out of the tracked `content.example.json`.
 
 Create the ignored `private/photos/` and `private/content.json` described in [ASSETS.md](ASSETS.md). The public [content.example.json](content.example.json) contains only sample wording. Run `npm run upload:content` when all 15 photos are ready; it validates them before uploading. Use `npm run upload:content -- --partial` to send the private writing and any available photos sooner. Both commands can be repeated to replace content. `npm run export:backup` writes a private D1 export and copies the source photos and content to the ignored `backups/` folder; move a copy to secure offline storage.
 

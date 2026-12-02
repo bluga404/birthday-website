@@ -7,6 +7,7 @@ import { Letters } from '../features/letters/Letters';
 import { Memories } from '../features/memories/Memories';
 import { clearPrivatePhotoCache, prefetchPrivatePhoto } from '../features/memories/photoCache';
 import { Entrance } from '../features/reveal/Entrance';
+import { VerseQuote } from '../features/verse/VerseQuote';
 import { WishCards } from '../features/wishes/WishCards';
 import { WishForm } from '../features/wishes/WishForm';
 
@@ -328,6 +329,7 @@ export function App() {
           token={auth.token}
           preview={route.view === 'preview'}
         />
+        <VerseQuote verse={experience.verse} />
         <Letters letters={experience.letters} preview={route.view === 'preview'} />
         <WishCards wishes={experience.wishes} />
         {auth.role === 'recipient' && <ReplyForm token={auth.token} />}

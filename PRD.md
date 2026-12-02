@@ -49,12 +49,13 @@ The shared contributor link does not verify identity. A display name is what the
 ### Birthday content and order
 
 1. **Opening:** A restrained composition of three portrait photos: two of her and one of the couple, with a short note written by the owner. No solo photo of the owner.
-2. **Monthly memories:** A manually controlled slider with one portrait photo for every month from January through December 2026. Each slide shows its month and may have a short caption. The December portrait remains to be added.
-3. **Your letter:** One tap-to-open personal letter follows the monthly photos. The owner writes its title and body in the ignored private content file. The owner preview shows a sample until the letter is complete; the recipient sees only the completed, privately stored letter. A missing letter does not block the rest of the reveal.
-4. **Wishes:** A manually controlled slider shows one approved wish at a time, with the sender's chosen display name and full original text. Cards grow to fit messages of different lengths.
-5. **Private reply:** An optional-to-launch section available after she has seen the gift. It contains three required, warmly phrased fields: her thoughts about the website, her hopes or wishes for next year, and a dream or gift she would love next year. She may edit submitted answers. There is no rating scale or Delete button in her interface.
+2. **Monthly memories:** A manually controlled slider with one portrait photo for every month from January through December 2026. Each slide shows its month and may have a short caption. The December portrait has been supplied and optimized as WebP.
+3. **Scripture quote:** An italic blockquote with the owner-supplied wording of Matius 13:18–23 appears immediately after the 2026 photo journey. Its reference and text are stored privately, like the letter.
+4. **Your letter:** One tap-to-open personal letter follows the monthly photos. The owner writes its title and body in the ignored private content file. The owner preview shows a sample until the letter is complete; the recipient sees only the completed, privately stored letter. A missing letter does not block the rest of the reveal.
+5. **Wishes:** A manually controlled slider shows one approved wish at a time, with the sender's chosen display name and full original text. Cards grow to fit messages of different lengths.
+6. **Private reply:** An optional-to-launch section available after she has seen the gift. It contains three required, warmly phrased fields: her thoughts about the website, her hopes or wishes for next year, and a dream or gift she would love next year. She may edit submitted answers. There is no rating scale or Delete button in her interface.
 
-The owner has supplied the opening photos, January–November portraits, and opening note. The December portrait and personal letter remain to be added. Development uses portrait image placeholders and clearly marked placeholder copy where material is missing. Placeholders must be removed from the launch experience.
+The owner has supplied all 15 portraits, the opening note, monthly captions, personal letter, and scripture wording. Private content must be uploaded before the reveal. Development uses portrait image placeholders and clearly marked placeholder copy where material is missing. Placeholders must be removed from the launch experience.
 
 ### Contributor and moderation flow
 
@@ -75,13 +76,13 @@ The owner has supplied the opening photos, January–November portraits, and ope
 
 Use a minimalist, romantic design with generous whitespace and clear hierarchy. The interface language is English; contributors may write wishes in any language. Use the supplied palette: `#ffc6c6`, `#ffecdf`, `#fffdf6`, `#e5f9f5`, and `#cfefff`, plus deep warm brown such as `#3d3030` for text and controls. Cream should be the main background; blush and peach carry most accents; mint and blue should be used sparingly.
 
-The opening photos should form a subtle, staggered grid on wider screens and a clean portrait layout on phones. The monthly slider should support touch swipes, visible previous/next controls, keyboard use, month labels, and optional captions. It must not autoplay. The letter should resemble a folded envelope that opens on tap into readable, naturally sized stationery. The wish slider should show one complete message at a time with previous/next buttons, swipe and keyboard support, and a position counter; it must not autoplay or clip long messages. Animations should be restrained, with reduced-motion support. Keep controls, focus states, and body text legible against the light palette.
+The opening photos should form a subtle, staggered grid on wider screens and a clean portrait layout on phones. The monthly slider should support touch swipes, visible previous/next controls, keyboard use, month labels, and optional captions. It must not autoplay. The scripture should appear as an italic quote with a clear reference and generous line spacing. The letter should resemble a folded envelope that opens on tap into readable, naturally sized stationery. The wish slider should show one complete message at a time with previous/next buttons, swipe and keyboard support, and a position counter; it must not autoplay or clip long messages. Animations should be restrained, with reduced-motion support. Keep controls, focus states, and body text legible against the light palette.
 
 ## 5. Architecture and deployment model
 
 - **Frontend:** React with Vite, built as static files and published from the `gh-pages` branch to GitHub Pages. The site address is `https://bluga404.github.io/birthday-website/`; configure Vite's base path as `/birthday-website/`. Use hash-based client navigation or another GitHub Pages-compatible route strategy so direct entry to the contributor and owner views works. The local `npm run publish:pages` command checks, builds, and pushes the static output because the account's billing lock prevents custom GitHub Actions jobs from starting.
 - **Backend:** One Cloudflare Worker exposes the REST API, enforces the WIB deadlines and role checks, validates input, and serves protected photos.
-- **Database:** Cloudflare D1 stores wishes, the recipient's reply, photo metadata, and private text content, including the one letter.
+- **Database:** Cloudflare D1 stores wishes, the recipient's reply, photo metadata, and private text content, including the letter and scripture quote.
 - **Photo storage:** Cloudflare KV stores the 15 compressed real photos. The Worker serves them after owner authentication for private preview, or after recipient authentication and the reveal time. The current portraits use WebP to reduce transfer size. The browser may reuse photos in memory during an unlocked visit and preload nearby monthly slides, but protected responses remain uncached on disk. A documented local command uploads or replaces files; there is no image-upload UI in the MVP.
 - **Secrets:** The separate recipient and owner credentials, invitation secret, and token-signing key are stored as Worker secrets. No secret appears in Vite environment variables shipped to browsers.
 - **Client access:** The API returns a short-lived authorization token after a valid passphrase. Keep it in the live page's memory only, so refresh requires a new passphrase while switching tabs does not. The Worker verifies the token and applies the reveal time to recipient content requests; owner preview requires the owner role.
@@ -97,7 +98,7 @@ All timestamps are stored in UTC and shown or compared in the Asia/Jakarta timez
 | `wishes`       | `id` primary key; `display_name`; `message`; `status` constrained to pending, approved, or rejected; `submitted_at`; nullable `reviewed_at`. No contributor account or verified-sender relationship.                           |
 | `feedback`     | Singleton `id`; `website_thoughts`; `next_year_hopes`; `dream_or_gift_wish`; `created_at`; `updated_at`. All three response fields are nonempty when saved.                                                                    |
 | `photos`       | `id`; `placement` (opening or monthly); `month` for monthly entries; `display_order`; `kv_object_key`; nullable `caption`; `alt_text`. Enforce three opening records and one record for each month through content validation. |
-| `site_content` | `key`; `value`; `updated_at`. Stores the private opening note and one completed letter as one JSON value under `owner_letters`.                                                                                                |
+| `site_content` | `key`; `value`; `updated_at`. Stores the private opening note and one completed letter under `owner_letters` and the scripture reference and text under `verse_quote`.                                                         |
 
 The `photos.kv_object_key` points to KV rather than a relational table. Credentials and the shared invitation secret are outside the database in Worker secrets. The cleanup process removes pending and rejected wishes after the agreed retention period without affecting approved wishes.
 
@@ -105,19 +106,19 @@ The `photos.kv_object_key` points to KV rather than a relational table. Credenti
 
 All protected endpoints return no private data without a valid role token. The production API must not accept a client-supplied time override. Initial implementation limits can be a 1–60-character display name and a 1–1,500-character wish after trimming; preserve Unicode and render it as plain text.
 
-| Endpoint                      | Access                           | Result                                                                                                                                           |
-| ----------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/status`             | Public                           | Server time, reveal instant, wish cutoff, and whether submissions are open. No private content.                                                  |
-| `POST /api/auth`              | Passphrase                       | Accepts role and passphrase; returns a short-lived token and its expiry. Authentication may succeed before midnight, but content remains locked. |
-| `POST /api/wishes`            | Shared invitation secret         | Validates and stores a pending wish before 22:00 WIB; returns a submission confirmation.                                                         |
-| `GET /api/experience`         | Recipient or owner, after reveal | Returns private note, the completed letter, photo metadata, and approved wishes in display order.                                                |
-| `GET /api/admin/preview`      | Owner                            | Returns uploaded private copy, the completed letter, photo metadata and availability, and approved wishes for a preview before or after reveal.  |
-| `GET /api/admin/readiness`    | Owner                            | Reports opening copy and photo readiness for the reveal, plus a separate `lettersReady` flag.                                                    |
-| `GET /api/photos/:id`         | Owner, or recipient after reveal | Streams a private photo with a correct media type and no public-cache permission.                                                                |
-| `GET /api/admin/wishes`       | Owner                            | Lists wishes by status for review.                                                                                                               |
-| `PATCH /api/admin/wishes/:id` | Owner                            | Changes status to approved or rejected; does not edit message text.                                                                              |
-| `GET /api/feedback`           | Recipient or owner               | Returns the private three-part response, if saved.                                                                                               |
-| `PUT /api/feedback`           | Recipient                        | Creates or replaces her three required answers; updates the saved timestamp.                                                                     |
+| Endpoint                      | Access                           | Result                                                                                                                                                       |
+| ----------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/status`             | Public                           | Server time, reveal instant, wish cutoff, and whether submissions are open. No private content.                                                              |
+| `POST /api/auth`              | Passphrase                       | Accepts role and passphrase; returns a short-lived token and its expiry. Authentication may succeed before midnight, but content remains locked.             |
+| `POST /api/wishes`            | Shared invitation secret         | Validates and stores a pending wish before 22:00 WIB; returns a submission confirmation.                                                                     |
+| `GET /api/experience`         | Recipient or owner, after reveal | Returns private note, scripture quote, completed letter, photo metadata, and approved wishes in display order.                                               |
+| `GET /api/admin/preview`      | Owner                            | Returns uploaded private copy, scripture quote, completed letter, photo metadata and availability, and approved wishes for a preview before or after reveal. |
+| `GET /api/admin/readiness`    | Owner                            | Reports opening copy and photo readiness for the reveal, plus separate `lettersReady` and `verseReady` flags.                                                |
+| `GET /api/photos/:id`         | Owner, or recipient after reveal | Streams a private photo with a correct media type and no public-cache permission.                                                                            |
+| `GET /api/admin/wishes`       | Owner                            | Lists wishes by status for review.                                                                                                                           |
+| `PATCH /api/admin/wishes/:id` | Owner                            | Changes status to approved or rejected; does not edit message text.                                                                                          |
+| `GET /api/feedback`           | Recipient or owner               | Returns the private three-part response, if saved.                                                                                                           |
+| `PUT /api/feedback`           | Recipient                        | Creates or replaces her three required answers; updates the saved timestamp.                                                                                 |
 
 Use consistent responses for missing credentials, insufficient role, content locked before midnight, submissions closed after the cutoff, invalid input, rate limits, and temporary backend failure. Do not reveal protected data in error bodies. The owner may moderate and preview before midnight; the recipient's experience and photos remain gated until the reveal.
 
@@ -139,7 +140,8 @@ src/
   features/
     reveal/            passphrase and countdown
     memories/          opening photos and monthly slider
-    letters/           tap-to-open private letters
+    letters/           tap-to-open private letter
+    verse/             italic scripture quote
     wishes/            cards and contributor form
     feedback/          recipient reply
     admin/             owner moderation

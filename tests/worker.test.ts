@@ -186,8 +186,12 @@ describe('birthday boundaries and private access', () => {
     const owner = await signIn('owner', beforeMidnight);
     const recipient = await signIn('recipient', beforeMidnight);
     const letters = [{ title: 'Our letter', body: 'A private letter.', signoff: 'Love' }];
+    const verse = { reference: 'Matius 13:18–23', text: '18 Listen to the parable.' };
     await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
       .bind('owner_letters', JSON.stringify(letters), beforeMidnight)
+      .run();
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('verse_quote', JSON.stringify(verse), beforeMidnight)
       .run();
 
     expect((await at('/api/admin/preview', beforeMidnight)).status).toBe(401);
@@ -198,9 +202,16 @@ describe('birthday boundaries and private access', () => {
       423,
     );
     const preview = await at('/api/admin/preview', beforeMidnight, 'GET', undefined, owner);
-    expect(((await preview.json()) as { letters: typeof letters }).letters).toEqual(letters);
+    const previewData = (await preview.json()) as { letters: typeof letters; verse: typeof verse };
+    expect(previewData.letters).toEqual(letters);
+    expect(previewData.verse).toEqual(verse);
     const readiness = await at('/api/admin/readiness', beforeMidnight, 'GET', undefined, owner);
-    expect(((await readiness.json()) as { lettersReady: boolean }).lettersReady).toBe(true);
+    expect(
+      (await readiness.json()) as { lettersReady: boolean; verseReady: boolean },
+    ).toMatchObject({
+      lettersReady: true,
+      verseReady: true,
+    });
 
     await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
       .bind('hero_title', 'Our year together', beforeMidnight)
@@ -213,7 +224,12 @@ describe('birthday boundaries and private access', () => {
     }>();
     await Promise.all(photoRows.results.map((row) => env.PHOTOS.put(row.object_key, 'test-photo')));
     const opened = await at('/api/experience', REVEAL_AT, 'GET', undefined, recipient);
-    expect(((await opened.json()) as { letters: typeof letters }).letters).toEqual(letters);
+    expect((await opened.json()) as { letters: typeof letters; verse: typeof verse }).toMatchObject(
+      {
+        letters,
+        verse,
+      },
+    );
 
     await env.DB.prepare('UPDATE site_content SET value = ? WHERE key = ?')
       .bind(JSON.stringify([{ ...letters[0], body: '' }]), 'owner_letters')
