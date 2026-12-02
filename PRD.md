@@ -77,7 +77,7 @@ The opening photos should form a subtle, staggered grid on wider screens and a c
 
 ## 5. Architecture and deployment model
 
-- **Frontend:** React with Vite, built as static files and deployed through GitHub Actions to GitHub Pages. The expected address, based on the repository remote, is `https://bluga404.github.io/birthday-website/`; configure Vite's base path as `/birthday-website/`. Use hash-based client navigation or another GitHub Pages-compatible route strategy so direct entry to the contributor and owner views works.
+- **Frontend:** React with Vite, built as static files and published from the `gh-pages` branch to GitHub Pages. The site address is `https://bluga404.github.io/birthday-website/`; configure Vite's base path as `/birthday-website/`. Use hash-based client navigation or another GitHub Pages-compatible route strategy so direct entry to the contributor and owner views works. The local `npm run publish:pages` command checks, builds, and pushes the static output because the account's billing lock prevents custom GitHub Actions jobs from starting.
 - **Backend:** One Cloudflare Worker exposes the REST API, enforces the WIB deadlines and role checks, validates input, and serves protected photos.
 - **Database:** Cloudflare D1 stores wishes, the recipient's reply, photo metadata, and private text content.
 - **Photo storage:** Cloudflare KV stores the 15 compressed real photos. The Worker reads and serves them only after authentication and the reveal time. A documented local command uploads or replaces files; there is no image-upload UI in the MVP.

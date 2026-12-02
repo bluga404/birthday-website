@@ -33,11 +33,11 @@ Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Wor
 
 ## Deployment order
 
-The code repository has been reviewed and made public for free GitHub Pages. The Pages source is set to **GitHub Actions**, and the remote D1 schema has been migrated. The public shell can publish before the photos arrive so invited people can submit wishes. The Worker keeps the private story unavailable until the exact midnight reveal **and** the headline, note, and all 15 photos are ready.
+The code repository has been reviewed and made public for free GitHub Pages. Pages publishes the root of the `gh-pages` branch. GitHub Actions could not start because GitHub reported an account billing lock, so `npm run publish:pages` runs the checks and build locally, then pushes only `dist/` to that branch. The public shell can publish before the photos arrive so invited people can submit wishes. The Worker keeps the private story unavailable until the exact midnight reveal **and** the headline, note, and all 15 photos are ready.
 
 1. Run `npm run test`, `npm run lint`, `npm run build`, and `npm run check:worker`.
 2. Upload Worker secrets with `npm run deploy:secrets`, then run `npm run deploy:api`.
-3. Merge the reviewed code into `main`. The workflow in `.github/workflows/pages.yml` builds and publishes `dist/` automatically. Check the public entry and contributor form on phone and desktop.
+3. Merge reviewed source changes into `main`, then run `npm run publish:pages` from `main` to update GitHub Pages. Check the public entry and contributor form on phone and desktop. GitHub's branch based Pages deployment may take a minute after the push.
 4. Run `npm run prepare:links` and share only the contributor link with invitees before **22:00 WIB December 6**.
 5. Put the final 15 photos and copy in `private/`, run `npm run upload:content`, and check `#/owner` for content readiness. Run `npm run export:backup` and keep a copy off the public repository.
 6. Review remaining pending wishes before giving her the passphrase at **23:00 WIB** and site link around **23:50 WIB**. Verify the midnight reveal on a phone.
