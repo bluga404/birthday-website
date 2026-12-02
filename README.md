@@ -12,11 +12,11 @@ A small private birthday website for December 7, 2026. The public React/Vite she
 
 The API enforces the actual 2026 WIB cutoff and reveal. Automated tests inject boundary times to rehearse behavior before the date arrives. A page refresh clears the browser's in-memory access token, while changing tabs keeps it.
 
-Protected photo responses use `Cache-Control: private, no-store`. During one unlocked visit, the frontend keeps fetched photos in memory and preloads nearby monthly slides; locking or refreshing clears that in-memory cache. This avoids repeat downloads while moving through the slider without storing private portraits in the persistent browser cache.
+Protected photo responses use `Cache-Control: private, no-store`. Once access is allowed, the three opening portraits begin loading in parallel with the story response. During one unlocked visit, the frontend keeps fetched photos in memory and preloads nearby monthly slides; locking or refreshing clears that in-memory cache. This avoids repeat downloads while moving through the slider without storing private portraits in the persistent browser cache.
 
 ## Prepare and upload private content
 
-Write the three private tap-to-open letters in the `letters` array of the ignored `private/content.json`. They reach the recipient site only when all three bodies are complete and uploaded; see [ASSETS.md](ASSETS.md).
+Write your one private tap-to-open letter in the `letters` array of the ignored `private/content.json`. It reaches the recipient site only when its body is complete and uploaded; see [ASSETS.md](ASSETS.md).
 
 Create the ignored `private/photos/` and `private/content.json` described in [ASSETS.md](ASSETS.md). The public [content.example.json](content.example.json) contains only sample wording. Run `npm run upload:content` when all 15 photos are ready; it validates them before uploading. Use `npm run upload:content -- --partial` to send the private writing and any available photos sooner. Both commands can be repeated to replace content. `npm run export:backup` writes a private D1 export and copies the source photos and content to the ignored `backups/` folder; move a copy to secure offline storage.
 

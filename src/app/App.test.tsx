@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getExperience, getOwnerPreview, getStatus, signIn } from '../lib/api';
 import { App } from './App';
+import { prefetchPrivatePhoto } from '../features/memories/photoCache';
 
 vi.mock('../lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../lib/api')>()),
@@ -15,6 +16,10 @@ vi.mock('../features/memories/Memories', () => ({
 }));
 vi.mock('../features/feedback/ReplyForm', () => ({
   ReplyForm: () => <div>Reply preview</div>,
+}));
+vi.mock('../features/memories/photoCache', () => ({
+  clearPrivatePhotoCache: vi.fn(),
+  prefetchPrivatePhoto: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -56,6 +61,9 @@ describe('owner preview', () => {
     expect(await screen.findByRole('heading', { name: 'My private title' })).toBeInTheDocument();
     expect(screen.getByText(/Owner preview/)).toBeInTheDocument();
     expect(getOwnerPreview).toHaveBeenCalledWith('owner-test');
+    expect(prefetchPrivatePhoto).toHaveBeenCalledWith('owner-test', 'hero-her-1');
+    expect(prefetchPrivatePhoto).toHaveBeenCalledWith('owner-test', 'hero-her-2');
+    expect(prefetchPrivatePhoto).toHaveBeenCalledWith('owner-test', 'hero-together');
     expect(getExperience).not.toHaveBeenCalled();
   });
 });

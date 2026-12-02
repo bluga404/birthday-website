@@ -185,11 +185,7 @@ describe('birthday boundaries and private access', () => {
     const beforeMidnight = REVEAL_AT - 1;
     const owner = await signIn('owner', beforeMidnight);
     const recipient = await signIn('recipient', beforeMidnight);
-    const letters = [
-      { title: 'First', body: 'A private first letter.' },
-      { title: 'Second', body: 'A private second letter.', signoff: 'Love' },
-      { title: 'Third', body: 'A private third letter.' },
-    ];
+    const letters = [{ title: 'Our letter', body: 'A private letter.', signoff: 'Love' }];
     await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
       .bind('owner_letters', JSON.stringify(letters), beforeMidnight)
       .run();
@@ -206,8 +202,21 @@ describe('birthday boundaries and private access', () => {
     const readiness = await at('/api/admin/readiness', beforeMidnight, 'GET', undefined, owner);
     expect(((await readiness.json()) as { lettersReady: boolean }).lettersReady).toBe(true);
 
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('hero_title', 'Our year together', beforeMidnight)
+      .run();
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('opening_note', 'A private note', beforeMidnight)
+      .run();
+    const photoRows = await env.DB.prepare('SELECT object_key FROM photos').all<{
+      object_key: string;
+    }>();
+    await Promise.all(photoRows.results.map((row) => env.PHOTOS.put(row.object_key, 'test-photo')));
+    const opened = await at('/api/experience', REVEAL_AT, 'GET', undefined, recipient);
+    expect(((await opened.json()) as { letters: typeof letters }).letters).toEqual(letters);
+
     await env.DB.prepare('UPDATE site_content SET value = ? WHERE key = ?')
-      .bind(JSON.stringify([{ ...letters[0], body: '' }, letters[1], letters[2]]), 'owner_letters')
+      .bind(JSON.stringify([{ ...letters[0], body: '' }]), 'owner_letters')
       .run();
     const draftPreview = await at('/api/admin/preview', beforeMidnight, 'GET', undefined, owner);
     expect(((await draftPreview.json()) as { letters: unknown[] }).letters).toEqual([]);
