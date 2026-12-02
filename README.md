@@ -1,0 +1,49 @@
+# Birthday keepsake
+
+A small private birthday website for December 7, 2026. The public React/Vite shell lives on GitHub Pages; a Cloudflare Worker protects the photo story, wish book, and reply. D1 stores text and moderation state; KV stores the 15 portraits. See [PRD.md](PRD.md) for the product decisions and [ASSETS.md](ASSETS.md) for the exact asset handoff.
+
+## Local setup
+
+1. Use Node 26 (`nvm use`) and run `npm ci`.
+2. Copy `.dev.vars.example` to `.dev.vars` and replace the sample values with local test values. This file is ignored.
+3. Run `npm run db:migrate:local`.
+4. Run `npm run dev`. Vite serves the website at `http://127.0.0.1:5173/birthday-website/`; Wrangler serves the API at `http://127.0.0.1:8787`.
+5. Open `#/owner` for moderation or `#/contribute?token=YOUR_INVITE_TOKEN` for the separate contributor page. The recipient route is the site root.
+
+The API enforces the actual 2026 WIB cutoff and reveal. Automated tests inject boundary times to rehearse behavior before the date arrives. A page refresh clears the browser's in-memory access token, while changing tabs keeps it.
+
+## Prepare and upload private content
+
+Create the ignored `private/photos/` and `private/content.json` described in [ASSETS.md](ASSETS.md). The public [content.example.json](content.example.json) contains only sample wording. Run `npm run upload:content` when all 15 photos are ready; it validates them before uploading. Use `npm run upload:content -- --partial` to send the private writing and any available photos sooner. Both commands can be repeated to replace content. `npm run export:backup` writes a private D1 export and copies the source photos and content to the ignored `backups/` folder; move a copy to secure offline storage.
+
+## Production secrets
+
+Run `npm run prepare:secrets` once. It creates an ignored `private/secrets.json` with random owner, invitation, and session secrets. Open that file locally and fill in her personal `RECIPIENT_PASSPHRASE` (at least eight characters). **Never commit or share this file.** Its structure is:
+
+```json
+{
+  "RECIPIENT_PASSPHRASE": "your personal phrase for her",
+  "OWNER_PASSPHRASE": "a different long random phrase",
+  "INVITE_TOKEN": "a long random link token",
+  "SESSION_SECRET": "at least 32 random bytes encoded as text"
+}
+```
+
+Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. Run `npm run prepare:links` to write the exact recipient, contributor, and owner URLs to the ignored `private/links.txt`. Give contributors only their shared wish link. The recipient URL has no token.
+
+## Deployment order
+
+The code repository has been reviewed and made public for free GitHub Pages. The Pages source is set to **GitHub Actions**, and the remote D1 schema has been migrated. The public shell can publish before the photos arrive so invited people can submit wishes. The Worker keeps the private story unavailable until the exact midnight reveal **and** the headline, note, and all 15 photos are ready.
+
+1. Run `npm run test`, `npm run lint`, `npm run build`, and `npm run check:worker`.
+2. Upload Worker secrets with `npm run deploy:secrets`, then run `npm run deploy:api`.
+3. Merge the reviewed code into `main`. The workflow in `.github/workflows/pages.yml` builds and publishes `dist/` automatically. Check the public entry and contributor form on phone and desktop.
+4. Run `npm run prepare:links` and share only the contributor link with invitees before **22:00 WIB December 6**.
+5. Put the final 15 photos and copy in `private/`, run `npm run upload:content`, and check `#/owner` for content readiness. Run `npm run export:backup` and keep a copy off the public repository.
+6. Review remaining pending wishes before giving her the passphrase at **23:00 WIB** and site link around **23:50 WIB**. Verify the midnight reveal on a phone.
+
+The Worker checks the exact boundary instants: wish submission closes at `2026-12-06T15:00:00Z`, and the private story opens at `2026-12-06T17:00:00Z`. A daily cron removes pending and rejected wishes starting 30 days after the birthday; approved wishes remain in the keepsake.
+
+## Checks and recovery
+
+`npm run test` runs UI and isolated Worker integration tests. `npm run check:worker` validates the Worker bundle without deploying. Keep private backups because free services have no perpetual availability guarantee. If the Worker or storage is unavailable, the frontend shows a retry state and never serves protected data from its public files.

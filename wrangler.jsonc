@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "my-worker",
+  "main": "worker/src/index.ts",
+  "account_id": "fa6837fb3ab1e45c12960ee7697756d0",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://bluga404.github.io,http://127.0.0.1:5173,http://localhost:5173",
+  },
+  "secrets": {
+    "required": ["RECIPIENT_PASSPHRASE", "OWNER_PASSPHRASE", "INVITE_TOKEN", "SESSION_SECRET"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "birthday-db",
+      "database_id": "8ad6dbdc-be2f-4bfd-87ad-423a26c3905e",
+      "migrations_dir": "worker/migrations",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "PHOTOS",
+      "id": "5fde02bb682d4553afa414a7a4593218",
+    },
+  ],
+  "triggers": {
+    "crons": ["0 0 * * *"],
+  },
+}

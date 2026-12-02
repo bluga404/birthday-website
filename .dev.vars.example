@@ -1,0 +1,4 @@
+RECIPIENT_PASSPHRASE=replace-with-a-long-unique-passphrase
+OWNER_PASSPHRASE=replace-with-a-different-long-passphrase
+INVITE_TOKEN=replace-with-a-random-link-secret
+SESSION_SECRET=replace-with-at-least-32-random-bytes

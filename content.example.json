@@ -1,0 +1,21 @@
+{
+  "heroTitle": "Write your own short headline here.",
+  "openingNote": "Write your own short note here.",
+  "photos": {
+    "hero-her-1": { "altText": "Portrait of her smiling" },
+    "hero-her-2": { "altText": "Portrait of her outdoors" },
+    "hero-together": { "altText": "The two of us together" },
+    "month-01": { "altText": "A January 2026 memory", "caption": "" },
+    "month-02": { "altText": "A February 2026 memory", "caption": "" },
+    "month-03": { "altText": "A March 2026 memory", "caption": "" },
+    "month-04": { "altText": "An April 2026 memory", "caption": "" },
+    "month-05": { "altText": "A May 2026 memory", "caption": "" },
+    "month-06": { "altText": "A June 2026 memory", "caption": "" },
+    "month-07": { "altText": "A July 2026 memory", "caption": "" },
+    "month-08": { "altText": "An August 2026 memory", "caption": "" },
+    "month-09": { "altText": "A September 2026 memory", "caption": "" },
+    "month-10": { "altText": "An October 2026 memory", "caption": "" },
+    "month-11": { "altText": "A November 2026 memory", "caption": "" },
+    "month-12": { "altText": "A December 2026 memory", "caption": "" }
+  }
+}
