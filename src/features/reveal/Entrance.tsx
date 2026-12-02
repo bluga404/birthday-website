@@ -20,7 +20,10 @@ export function Entrance({ role, status, now, authorized, busy, error, onSignIn 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!passphrase) return;
-    await onSignIn(passphrase);
+    const entered = passphrase.trim();
+    const secret =
+      !isOwner && /^\d{2}\/\d{2}\/\d{4}$/.test(entered) ? entered.replaceAll('/', '') : passphrase;
+    await onSignIn(secret);
     setPassphrase('');
   }
 
@@ -44,7 +47,7 @@ export function Entrance({ role, status, now, authorized, busy, error, onSignIn 
             ? 'Review the messages waiting for her.'
             : revealed
               ? 'A little place to hold the memories and people who love you.'
-              : 'Our little corner of the year opens at midnight in Jakarta.'}
+              : 'Countdown'}
         </p>
 
         {!isOwner && !revealed && status && (
@@ -61,7 +64,7 @@ export function Entrance({ role, status, now, authorized, busy, error, onSignIn 
         ) : (
           <form className="entrance__form" onSubmit={submit}>
             <label htmlFor="passphrase">
-              {isOwner ? 'Owner passphrase' : 'The passphrase I gave you'}
+              {isOwner ? 'Owner passphrase' : 'The day we became a couple (DD/MM/YYYY)'}
             </label>
             <div className="entrance__form-row">
               <input
@@ -72,7 +75,7 @@ export function Entrance({ role, status, now, authorized, busy, error, onSignIn 
                 onChange={(event) => setPassphrase(event.target.value)}
                 required
                 maxLength={500}
-                placeholder="Enter your passphrase"
+                placeholder={isOwner ? 'Enter your passphrase' : 'DD/MM/YYYY'}
               />
               <button type="submit" disabled={busy}>
                 {busy ? 'Opening…' : 'Open'}
