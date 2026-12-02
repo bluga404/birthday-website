@@ -1,6 +1,7 @@
-import { useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import type { Photo } from '../../lib/types';
 import { PrivatePhoto } from './PrivatePhoto';
+import { loadPrivatePhoto, prefetchPrivatePhoto } from './photoCache';
 
 const monthNames = [
   'January',
@@ -26,15 +27,33 @@ type Props = {
 };
 
 export function Memories({ photos, heroTitle, openingNote, token, preview = false }: Props) {
-  const opening = photos
-    .filter((photo) => photo.placement === 'opening')
-    .sort((a, b) => a.order - b.order);
-  const monthly = photos
-    .filter((photo) => photo.placement === 'monthly')
-    .sort((a, b) => a.order - b.order);
+  const opening = useMemo(
+    () => photos.filter((photo) => photo.placement === 'opening').sort((a, b) => a.order - b.order),
+    [photos],
+  );
+  const monthly = useMemo(
+    () => photos.filter((photo) => photo.placement === 'monthly').sort((a, b) => a.order - b.order),
+    [photos],
+  );
   const [index, setIndex] = useState(0);
   const touchStart = useRef<number | null>(null);
   const active = monthly[index];
+
+  useEffect(() => {
+    if (!active || active.available === false) return;
+    let stillHere = true;
+    void loadPrivatePhoto(token, active.id)
+      .then(() => {
+        if (!stillHere) return;
+        for (const nearby of [monthly[index + 1], monthly[index - 1]]) {
+          if (nearby && nearby.available !== false) prefetchPrivatePhoto(token, nearby.id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      stillHere = false;
+    };
+  }, [active, index, monthly, token]);
 
   function go(direction: number) {
     setIndex((current) => Math.min(Math.max(current + direction, 0), monthly.length - 1));

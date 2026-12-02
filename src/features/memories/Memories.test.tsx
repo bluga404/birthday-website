@@ -1,10 +1,15 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Photo } from '../../lib/types';
 import { Memories } from './Memories';
+import { loadPrivatePhoto, prefetchPrivatePhoto } from './photoCache';
 
 vi.mock('./PrivatePhoto', () => ({
   PrivatePhoto: ({ label }: { label: string }) => <div>{label}</div>,
+}));
+vi.mock('./photoCache', () => ({
+  loadPrivatePhoto: vi.fn().mockResolvedValue('blob:month'),
+  prefetchPrivatePhoto: vi.fn(),
 }));
 
 afterEach(cleanup);
@@ -87,5 +92,18 @@ describe('monthly memories', () => {
     fireEvent.click(screen.getByRole('link', { name: /Walk through our year/ }));
     expect(window.location.hash).toBe('#/preview');
     expect(scroll).toHaveBeenCalledOnce();
+  });
+
+  it('preloads the next month after the active photo is ready', async () => {
+    render(
+      <Memories
+        photos={photos}
+        heroTitle="A story for you."
+        openingNote="A private note."
+        token="test"
+      />,
+    );
+    expect(loadPrivatePhoto).toHaveBeenCalledWith('test', 'month-01');
+    await waitFor(() => expect(prefetchPrivatePhoto).toHaveBeenCalledWith('test', 'month-02'));
   });
 });
