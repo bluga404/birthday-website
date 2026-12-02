@@ -479,6 +479,9 @@ label {
 }
 .hero__copy .eyebrow {
   margin-bottom: 2.2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
 }
 .hero__copy h1 {
   max-width: 650px;
