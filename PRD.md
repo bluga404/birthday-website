@@ -40,7 +40,7 @@ The shared contributor link does not verify identity. A display name is what the
 
 - The contributor form closes at **22:00 on December 6, 2026 WIB**. The API, not the browser clock, rejects later submissions.
 - The owner gives the recipient her passphrase at **23:00 WIB** and sends the site link at about **23:50 WIB**.
-- Before midnight, the entry screen may show a countdown and accept her passphrase. Successful authentication still does not release private text or photos early.
+- Before midnight, the entry screen shows a countdown and hints that her passphrase is the date they became a couple in `DD/MM/YYYY` format. The client accepts the slashed date and sends the stored eight-digit form. Successful authentication still does not release private text or photos early.
 - At **00:00 on December 7, 2026 WIB**, an open page checks the server and reveals the experience without requiring her to refresh. The canonical UTC reveal instant is **2026-12-06T17:00:00Z**; the submission cutoff is **2026-12-06T15:00:00Z**.
 - After the reveal, the countdown is replaced by the birthday opening. It never becomes negative or resets for 2027.
 - Refreshing the page clears her access and requires the passphrase again. Switching to another browser tab and back does not. The owner's private page follows the same session approach.
@@ -125,7 +125,7 @@ Use consistent responses for missing credentials, insufficient role, content loc
 ## 8. Security, privacy, and edge cases
 
 - Check the reveal and submission cutoff in the Worker on every relevant request. Use server time to anchor the visible countdown; a changed device clock must not unlock content.
-- Rate-limit passphrase attempts and wish submissions. Use strong, distinct passphrases and a random invitation secret. Rotate secrets if exposed.
+- Rate-limit passphrase attempts and wish submissions. Keep the owner passphrase, invitation secret, and session key strong and distinct. The recipient's date-only passphrase is easier to guess if the date is known; the rate limit reduces automated attempts but does not make that date a strong secret. Rotate secrets if exposed.
 - Restrict cross-origin API access to the GitHub Pages and recipient Cloudflare Pages origins. Treat contributor names and messages as untrusted plain text; never render them as raw HTML or turn submitted URLs into active links.
 - Do not expose photo object keys as publicly retrievable KV URLs. Prevent public caching of protected API and image responses. Keep tokens out of persistent browser storage and logs.
 - Avoid collecting contributor email addresses or adding analytics to the MVP. Explain on the wish form that only the couple will see approved submissions.
