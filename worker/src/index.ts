@@ -189,6 +189,32 @@ function publicWish(row: WishRow) {
   };
 }
 
+type OwnerLetter = { title: string; body: string; signoff?: string };
+
+function privateLetters(value: string | undefined): OwnerLetter[] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed) || parsed.length !== 3) return [];
+    if (
+      !parsed.every(
+        (letter) =>
+          letter &&
+          typeof letter === 'object' &&
+          typeof letter.title === 'string' &&
+          letter.title.trim() &&
+          typeof letter.body === 'string' &&
+          letter.body.trim() &&
+          (letter.signoff === undefined || typeof letter.signoff === 'string'),
+      )
+    )
+      return [];
+    return parsed as OwnerLetter[];
+  } catch {
+    return [];
+  }
+}
+
 async function route(request: Request, env: Env, now: number): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -249,8 +275,8 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     requireReveal(now);
 
     const [copyResult, photoResult, wishResult, stored] = await Promise.all([
-      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
-        .bind('hero_title', 'opening_note')
+      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?, ?)')
+        .bind('hero_title', 'opening_note', 'owner_letters')
         .all<{ key: string; value: string }>(),
       env.DB.prepare('SELECT * FROM photos ORDER BY placement, display_order').all<PhotoRow>(),
       env.DB.prepare(
@@ -272,6 +298,7 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     return json({
       heroTitle: copy.get('hero_title') ?? '',
       openingNote: copy.get('opening_note') ?? '',
+      letters: privateLetters(copy.get('owner_letters')),
       photos: photoResult.results.map((photo) => ({
         id: photo.id,
         placement: photo.placement,
@@ -287,8 +314,8 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
   if (request.method === 'GET' && path === '/api/admin/preview') {
     await requireRole(request, env, now, ['owner']);
     const [copyResult, photoResult, wishResult, stored] = await Promise.all([
-      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
-        .bind('hero_title', 'opening_note')
+      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?, ?)')
+        .bind('hero_title', 'opening_note', 'owner_letters')
         .all<{ key: string; value: string }>(),
       env.DB.prepare('SELECT * FROM photos ORDER BY placement, display_order').all<PhotoRow>(),
       env.DB.prepare(
@@ -301,6 +328,7 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     return json({
       heroTitle: copy.get('hero_title') ?? '',
       openingNote: copy.get('opening_note') ?? '',
+      letters: privateLetters(copy.get('owner_letters')),
       photos: photoResult.results.map((photo) => ({
         id: photo.id,
         placement: photo.placement,
@@ -369,8 +397,8 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
   if (request.method === 'GET' && path === '/api/admin/readiness') {
     await requireRole(request, env, now, ['owner']);
     const [copyResult, photos, stored] = await Promise.all([
-      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
-        .bind('hero_title', 'opening_note')
+      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?, ?)')
+        .bind('hero_title', 'opening_note', 'owner_letters')
         .all<{ key: string; value: string }>(),
       env.DB.prepare(
         'SELECT id, object_key, caption FROM photos ORDER BY display_order',
@@ -381,6 +409,7 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     const copy = new Map(copyResult.results.map((item) => [item.key, item.value]));
     const heroTitleReady = Boolean(copy.get('hero_title')?.trim());
     const openingNoteReady = Boolean(copy.get('opening_note')?.trim());
+    const lettersReady = privateLetters(copy.get('owner_letters')).length === 3;
     const missingPhotos = photos.results
       .filter((photo) => !storedKeys.has(photo.object_key))
       .map((photo) => photo.id);
@@ -392,6 +421,7 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
         photos.results.length === 15,
       heroTitleReady,
       openingNoteReady,
+      lettersReady,
       missingPhotos,
       photoCount: photos.results.length,
     });

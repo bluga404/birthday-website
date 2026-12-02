@@ -14,6 +14,8 @@ The API enforces the actual 2026 WIB cutoff and reveal. Automated tests inject b
 
 ## Prepare and upload private content
 
+Write the three private tap-to-open letters in the `letters` array of the ignored `private/content.json`. They reach the recipient site only when all three bodies are complete and uploaded; see [ASSETS.md](ASSETS.md).
+
 Create the ignored `private/photos/` and `private/content.json` described in [ASSETS.md](ASSETS.md). The public [content.example.json](content.example.json) contains only sample wording. Run `npm run upload:content` when all 15 photos are ready; it validates them before uploading. Use `npm run upload:content -- --partial` to send the private writing and any available photos sooner. Both commands can be repeated to replace content. `npm run export:backup` writes a private D1 export and copies the source photos and content to the ignored `backups/` folder; move a copy to secure offline storage.
 
 ## Production secrets

@@ -67,6 +67,38 @@ if (!content.photos || typeof content.photos !== 'object' || Array.isArray(conte
   fail('content.json needs a photos object.');
 }
 
+let letters = null;
+if (content.letters !== undefined) {
+  if (!Array.isArray(content.letters) || content.letters.length !== 3) {
+    fail('content.json needs exactly three letters.');
+  }
+  letters = content.letters.map((letter, index) => {
+    if (!letter || typeof letter !== 'object' || Array.isArray(letter)) {
+      fail(`Letter ${index + 1} must be an object.`);
+    }
+    if (
+      typeof letter.title !== 'string' ||
+      !letter.title.trim() ||
+      [...letter.title.trim()].length > 100
+    ) {
+      fail(`Letter ${index + 1} needs a title of 1–100 characters.`);
+    }
+    if (typeof letter.body !== 'string' || [...letter.body.trim()].length > 5000) {
+      fail(`Letter ${index + 1} body must be at most 5000 characters.`);
+    }
+    if (
+      letter.signoff !== undefined &&
+      (typeof letter.signoff !== 'string' || [...letter.signoff.trim()].length > 100)
+    ) {
+      fail(`Letter ${index + 1} signoff must be at most 100 characters.`);
+    }
+    const title = letter.title.trim();
+    const body = letter.body.trim();
+    const signoff = letter.signoff?.trim();
+    return { title, body, ...(signoff ? { signoff } : {}) };
+  });
+}
+
 const files = existsSync(photosDir) ? readdirSync(photosDir) : [];
 const uploads = ids.flatMap((id) => {
   const matches = files.filter((name) => {
@@ -112,12 +144,25 @@ const statements = [
       `UPDATE photos SET caption = ${metadata.caption?.trim() ? sql(metadata.caption.trim()) : 'NULL'}, alt_text = ${sql(metadata.altText.trim())}, content_type = ${sql(contentType)} WHERE id = ${sql(id)};`,
   ),
 ];
+if (letters) {
+  if (letters.every((letter) => letter.body)) {
+    statements.push(
+      `INSERT INTO site_content (key, value, updated_at) VALUES ('owner_letters', ${sql(JSON.stringify(letters))}, ${Date.now()}) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;`,
+    );
+    console.log('Three private letters are complete and will be stored in D1.');
+  } else {
+    statements.push("DELETE FROM site_content WHERE key = 'owner_letters';");
+    console.log(
+      'Letters are still drafts; private letters will be absent from the recipient site.',
+    );
+  }
+}
 const tempDir = mkdtempSync(join(tmpdir(), 'birthday-content-'));
 const sqlPath = join(tempDir, 'content.sql');
 try {
   writeFileSync(sqlPath, statements.join('\n'), { mode: 0o600 });
   run(['d1', 'execute', 'birthday-db', mode, '--file', sqlPath, '--yes']);
-  console.log('Opening headline, note, and available photo metadata updated in D1.');
+  console.log('Opening headline, note, letters, and available photo metadata updated in D1.');
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
 }
