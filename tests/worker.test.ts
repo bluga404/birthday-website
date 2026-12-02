@@ -49,6 +49,9 @@ beforeEach(async () => {
   await env.DB.prepare('DELETE FROM wishes').run();
   await env.DB.prepare('DELETE FROM feedback').run();
   await env.DB.prepare('DELETE FROM rate_limits').run();
+  await env.DB.prepare('DELETE FROM site_content').run();
+  const stored = await env.PHOTOS.list();
+  await Promise.all(stored.keys.map((item) => env.PHOTOS.delete(item.name)));
 });
 
 describe('birthday boundaries and private access', () => {
@@ -115,6 +118,17 @@ describe('birthday boundaries and private access', () => {
     const { id } = (await submission.json()) as { id: string };
     const owner = await signIn('owner', now);
     const recipient = await signIn('recipient', now);
+    expect((await at('/api/experience', REVEAL_AT, 'GET', undefined, recipient)).status).toBe(503);
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('hero_title', 'Our year together', REVEAL_AT)
+      .run();
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('opening_note', 'A private note', REVEAL_AT)
+      .run();
+    const photoRows = await env.DB.prepare('SELECT object_key FROM photos').all<{
+      object_key: string;
+    }>();
+    await Promise.all(photoRows.results.map((row) => env.PHOTOS.put(row.object_key, 'test-photo')));
     expect((await at('/api/experience', REVEAL_AT, 'GET', undefined, recipient)).status).toBe(200);
 
     const approval = await at(

@@ -14,7 +14,7 @@ The API enforces the actual 2026 WIB cutoff and reveal. Automated tests inject b
 
 ## Prepare and upload private content
 
-Create the ignored `private/photos/` and `private/content.json` described in [ASSETS.md](ASSETS.md). The public [content.example.json](content.example.json) contains only sample wording. Run `npm run upload:content` after the remote database migration; it validates all 15 photos and content before uploading. It can be repeated to replace photos or wording. `npm run export:backup` writes a private D1 export and copies the source photos and content to the ignored `backups/` folder; move a copy to secure offline storage.
+Create the ignored `private/photos/` and `private/content.json` described in [ASSETS.md](ASSETS.md). The public [content.example.json](content.example.json) contains only sample wording. Run `npm run upload:content` when all 15 photos are ready; it validates them before uploading. Use `npm run upload:content -- --partial` to send the private writing and any available photos sooner. Both commands can be repeated to replace content. `npm run export:backup` writes a private D1 export and copies the source photos and content to the ignored `backups/` folder; move a copy to secure offline storage.
 
 ## Production secrets
 
@@ -29,18 +29,18 @@ Run `npm run prepare:secrets` once. It creates an ignored `private/secrets.json`
 }
 ```
 
-Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. The shared contributor URL is `https://bluga404.github.io/birthday-website/#/contribute?token=YOUR_INVITE_TOKEN` (URL-encode the token if it contains special characters). Only give the token URL to invited contributors. The recipient URL has no token.
+Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. Run `npm run prepare:links` to write the exact recipient, contributor, and owner URLs to the ignored `private/links.txt`. Give contributors only their shared wish link. The recipient URL has no token.
 
 ## Deployment order
 
-The code repository has been reviewed and made public for free GitHub Pages. The Pages source is set to **GitHub Actions**, and the remote D1 schema has been migrated. The draft implementation is on `codex/birthday-site`; the site will not publish until it is merged into `main`.
+The code repository has been reviewed and made public for free GitHub Pages. The Pages source is set to **GitHub Actions**, and the remote D1 schema has been migrated. The public shell can publish before the photos arrive so invited people can submit wishes. The Worker keeps the private story unavailable until the exact midnight reveal **and** the headline, note, and all 15 photos are ready.
 
-1. Fill in her passphrase in `private/secrets.json`, and put the final 15 photos and copy in `private/`.
-2. Run `npm run test`, `npm run lint`, `npm run build`, and `npm run check:worker`.
-3. Upload Worker secrets with `npm run deploy:secrets`, then run `npm run deploy:api` and `npm run upload:content`.
-4. Check `#/owner` for content readiness, then merge the reviewed code into `main`. The workflow in `.github/workflows/pages.yml` builds and publishes `dist/` automatically.
-5. Check the live recipient and contributor pages on phone and desktop. Ensure the public bundle contains no private content.
-6. Share the contributor URL before **22:00 WIB December 6**. Review remaining pending wishes before giving her the passphrase at **23:00 WIB** and site link around **23:50 WIB**.
+1. Run `npm run test`, `npm run lint`, `npm run build`, and `npm run check:worker`.
+2. Upload Worker secrets with `npm run deploy:secrets`, then run `npm run deploy:api`.
+3. Merge the reviewed code into `main`. The workflow in `.github/workflows/pages.yml` builds and publishes `dist/` automatically. Check the public entry and contributor form on phone and desktop.
+4. Run `npm run prepare:links` and share only the contributor link with invitees before **22:00 WIB December 6**.
+5. Put the final 15 photos and copy in `private/`, run `npm run upload:content`, and check `#/owner` for content readiness. Run `npm run export:backup` and keep a copy off the public repository.
+6. Review remaining pending wishes before giving her the passphrase at **23:00 WIB** and site link around **23:50 WIB**. Verify the midnight reveal on a phone.
 
 The Worker checks the exact boundary instants: wish submission closes at `2026-12-06T15:00:00Z`, and the private story opens at `2026-12-06T17:00:00Z`. A daily cron removes pending and rejected wishes starting 30 days after the birthday; approved wishes remain in the keepsake.
 

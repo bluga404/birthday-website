@@ -248,7 +248,7 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     await requireRole(request, env, now, ['recipient', 'owner']);
     requireReveal(now);
 
-    const [copyResult, photoResult, wishResult] = await Promise.all([
+    const [copyResult, photoResult, wishResult, stored] = await Promise.all([
       env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
         .bind('hero_title', 'opening_note')
         .all<{ key: string; value: string }>(),
@@ -256,9 +256,19 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
       env.DB.prepare(
         "SELECT * FROM wishes WHERE status = 'approved' ORDER BY submitted_at, id",
       ).all<WishRow>(),
+      env.PHOTOS.list({ limit: 1000 }),
     ]);
 
     const copy = new Map(copyResult.results.map((item) => [item.key, item.value]));
+    const storedKeys = new Set(stored.keys.map((item) => item.name));
+    if (
+      !copy.get('hero_title')?.trim() ||
+      !copy.get('opening_note')?.trim() ||
+      photoResult.results.length !== 15 ||
+      photoResult.results.some((photo) => !storedKeys.has(photo.object_key))
+    ) {
+      throw new ApiError(503, 'CONTENT_NOT_READY', 'The birthday story is still being prepared.');
+    }
     return json({
       heroTitle: copy.get('hero_title') ?? '',
       openingNote: copy.get('opening_note') ?? '',

@@ -41,4 +41,4 @@ Prepare a personal passphrase to give her at **23:00 WIB on December 6**. Keep i
 
 ## When the files are ready
 
-Run `npm run upload:content` to send the photos to private Cloudflare KV storage and the note/captions to D1. Use `npm run upload:content -- --local` for local rehearsal. The owner page has a readiness check that lists any missing photos. The full story stays locked until **00:00 WIB on December 7**.
+Run `npm run upload:content` to send all 15 photos to private Cloudflare KV storage and the headline, note, and captions to D1. While preparing photos, `npm run upload:content -- --partial` uploads the writing and any photos already present. Use `npm run upload:content -- --local` for local rehearsal. The owner page has a readiness check that lists any missing photos. The full story stays locked until **00:00 WIB on December 7**.

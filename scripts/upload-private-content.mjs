@@ -17,6 +17,7 @@ const photosDir = join(privateDir, 'photos');
 const contentPath = join(privateDir, 'content.json');
 const wrangler = join(root, 'node_modules', '.bin', 'wrangler');
 const local = process.argv.includes('--local');
+const partial = process.argv.includes('--partial');
 const mode = local ? '--local' : '--remote';
 const ids = [
   'hero-her-1',
@@ -46,7 +47,7 @@ function run(args) {
 }
 
 if (!existsSync(contentPath)) fail(`Create ${contentPath} from content.example.json first.`);
-if (!existsSync(photosDir)) fail(`Create ${photosDir} and add the 15 portraits first.`);
+if (!partial && !existsSync(photosDir)) fail(`Create ${photosDir} and add the 15 portraits first.`);
 
 const content = JSON.parse(readFileSync(contentPath, 'utf8'));
 if (typeof content.heroTitle !== 'string' || !content.heroTitle.trim()) {
@@ -66,12 +67,13 @@ if (!content.photos || typeof content.photos !== 'object' || Array.isArray(conte
   fail('content.json needs a photos object.');
 }
 
-const files = readdirSync(photosDir);
-const uploads = ids.map((id) => {
+const files = existsSync(photosDir) ? readdirSync(photosDir) : [];
+const uploads = ids.flatMap((id) => {
   const matches = files.filter((name) => {
     const dot = name.lastIndexOf('.');
     return name.slice(0, dot) === id && Object.hasOwn(types, name.slice(dot).toLowerCase());
   });
+  if (matches.length === 0 && partial) return [];
   if (matches.length !== 1) fail(`Expected exactly one supported photo file for ${id}.`);
   const file = join(photosDir, matches[0]);
   const size = statSync(file).size;
@@ -89,7 +91,7 @@ const uploads = ids.map((id) => {
     fail(`caption must be a string for ${id}.`);
   }
   const extension = matches[0].slice(matches[0].lastIndexOf('.')).toLowerCase();
-  return { id, file, contentType: types[extension], metadata, size };
+  return [{ id, file, contentType: types[extension], metadata, size }];
 });
 
 if (Object.keys(content.photos).some((id) => !ids.includes(id))) {
@@ -115,7 +117,7 @@ const sqlPath = join(tempDir, 'content.sql');
 try {
   writeFileSync(sqlPath, statements.join('\n'), { mode: 0o600 });
   run(['d1', 'execute', 'birthday-db', mode, '--file', sqlPath, '--yes']);
-  console.log('Opening note, captions, and photo metadata updated in D1.');
+  console.log('Opening headline, note, and available photo metadata updated in D1.');
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
 }

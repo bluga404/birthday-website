@@ -18,6 +18,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply birthday-db --remote",
     "deploy:api": "wrangler deploy",
     "prepare:secrets": "node scripts/prepare-secrets.mjs",
+    "prepare:links": "node scripts/write-share-links.mjs",
     "deploy:secrets": "node scripts/verify-secrets.mjs && wrangler secret bulk private/secrets.json",
     "upload:content": "node scripts/upload-private-content.mjs",
     "export:backup": "node scripts/export-backup.mjs"
