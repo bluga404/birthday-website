@@ -4,9 +4,9 @@ import type { Feedback } from '../../lib/types';
 
 const empty: Feedback = { websiteThoughts: '', nextYearHopes: '', dreamOrGiftWish: '' };
 
-type Props = { token: string };
+type Props = { token: string; preview?: boolean };
 
-export function ReplyForm({ token }: Props) {
+export function ReplyForm({ token, preview = false }: Props) {
   const [draft, setDraft] = useState<Feedback>(empty);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -14,6 +14,10 @@ export function ReplyForm({ token }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (preview) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     getFeedback(token)
       .then(({ feedback }) => {
@@ -29,7 +33,7 @@ export function ReplyForm({ token }: Props) {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, preview]);
 
   function setField(key: keyof Feedback, value: string) {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -38,6 +42,7 @@ export function ReplyForm({ token }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (preview) return;
     setSaving(true);
     setError(null);
     try {
@@ -62,6 +67,9 @@ export function ReplyForm({ token }: Props) {
         </p>
       </div>
       <div className="reply__panel">
+        {preview && (
+          <p className="form-hint">Preview only. Her note will be private and editable.</p>
+        )}
         {loading ? (
           <p role="status">Opening your note…</p>
         ) : (
@@ -72,6 +80,7 @@ export function ReplyForm({ token }: Props) {
               value={draft.websiteThoughts}
               onChange={(event) => setField('websiteThoughts', event.target.value)}
               maxLength={3000}
+              readOnly={preview}
               required
               rows={4}
               placeholder="Tell me what stayed with you…"
@@ -82,6 +91,7 @@ export function ReplyForm({ token }: Props) {
               value={draft.nextYearHopes}
               onChange={(event) => setField('nextYearHopes', event.target.value)}
               maxLength={3000}
+              readOnly={preview}
               required
               rows={4}
               placeholder="Big things, tiny things, anything at all…"
@@ -92,6 +102,7 @@ export function ReplyForm({ token }: Props) {
               value={draft.dreamOrGiftWish}
               onChange={(event) => setField('dreamOrGiftWish', event.target.value)}
               maxLength={3000}
+              readOnly={preview}
               required
               rows={4}
               placeholder="I might start saving now…"
@@ -106,7 +117,7 @@ export function ReplyForm({ token }: Props) {
                 Your note is safely saved. You can edit it later.
               </p>
             )}
-            <button type="submit" disabled={saving}>
+            <button type="submit" disabled={saving || preview}>
               {saving ? 'Saving…' : draft.updatedAt ? 'Save changes' : 'Send your note'}
             </button>
           </form>

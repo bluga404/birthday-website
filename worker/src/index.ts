@@ -284,9 +284,39 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     });
   }
 
+  if (request.method === 'GET' && path === '/api/admin/preview') {
+    await requireRole(request, env, now, ['owner']);
+    const [copyResult, photoResult, wishResult, stored] = await Promise.all([
+      env.DB.prepare('SELECT key, value FROM site_content WHERE key IN (?, ?)')
+        .bind('hero_title', 'opening_note')
+        .all<{ key: string; value: string }>(),
+      env.DB.prepare('SELECT * FROM photos ORDER BY placement, display_order').all<PhotoRow>(),
+      env.DB.prepare(
+        "SELECT * FROM wishes WHERE status = 'approved' ORDER BY submitted_at, id",
+      ).all<WishRow>(),
+      env.PHOTOS.list({ limit: 1000 }),
+    ]);
+    const copy = new Map(copyResult.results.map((item) => [item.key, item.value]));
+    const storedKeys = new Set(stored.keys.map((item) => item.name));
+    return json({
+      heroTitle: copy.get('hero_title') ?? '',
+      openingNote: copy.get('opening_note') ?? '',
+      photos: photoResult.results.map((photo) => ({
+        id: photo.id,
+        placement: photo.placement,
+        month: photo.month,
+        order: photo.display_order,
+        caption: photo.caption,
+        altText: photo.alt_text,
+        available: storedKeys.has(photo.object_key),
+      })),
+      wishes: wishResult.results.map(publicWish),
+    });
+  }
+
   if (request.method === 'GET' && path.startsWith('/api/photos/')) {
-    await requireRole(request, env, now, ['recipient', 'owner']);
-    requireReveal(now);
+    const role = await requireRole(request, env, now, ['recipient', 'owner']);
+    if (role === 'recipient') requireReveal(now);
     const id = path.slice('/api/photos/'.length);
     if (!/^[a-z0-9-]+$/.test(id)) throw new ApiError(404, 'NOT_FOUND', 'Photo not found.');
     const photo = await env.DB.prepare('SELECT * FROM photos WHERE id = ?')

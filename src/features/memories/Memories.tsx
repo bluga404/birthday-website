@@ -17,9 +17,15 @@ const monthNames = [
   'December',
 ];
 
-type Props = { photos: Photo[]; heroTitle: string; openingNote: string; token: string };
+type Props = {
+  photos: Photo[];
+  heroTitle: string;
+  openingNote: string;
+  token: string;
+  preview?: boolean;
+};
 
-export function Memories({ photos, heroTitle, openingNote, token }: Props) {
+export function Memories({ photos, heroTitle, openingNote, token, preview = false }: Props) {
   const opening = photos
     .filter((photo) => photo.placement === 'opening')
     .sort((a, b) => a.order - b.order);
@@ -63,7 +69,15 @@ export function Memories({ photos, heroTitle, openingNote, token }: Props) {
           <p className="eyebrow">FOR THE GIRL WHO MAKES ORDINARY DAYS GLOW</p>
           <h1 id="hero-title">{heroTitle || 'A story for you.'}</h1>
           <p className="hero__note">{openingNote || 'A letter made just for you will be here.'}</p>
-          <a href="#memories" className="text-link">
+          <a
+            href="#memories"
+            className="text-link"
+            onClick={(event) => {
+              if (!preview) return;
+              event.preventDefault();
+              document.getElementById('memories')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
             Walk through our year <span aria-hidden="true">↘</span>
           </a>
         </div>

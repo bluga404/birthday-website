@@ -12,6 +12,7 @@ const links = [
   `Recipient site: ${base}`,
   `Contributor form: ${base}#/contribute?token=${encodeURIComponent(secrets.INVITE_TOKEN)}`,
   `Owner review: ${base}#/owner`,
+  `Owner preview: ${base}#/preview`,
 ].join('\n');
 
 writeFileSync(join(privateDir, 'links.txt'), `${links}\n`, { mode: 0o600 });

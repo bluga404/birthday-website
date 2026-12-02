@@ -60,11 +60,9 @@ export function AdminPanel({ token, revealed, onLock }: Props) {
           <h1>Wish review</h1>
         </div>
         <div className="admin__header-actions">
-          {revealed && (
-            <a className="subtle-link" href="#/">
-              View birthday site
-            </a>
-          )}
+          <a className="subtle-link" href="#/preview">
+            Preview birthday site
+          </a>
           <button type="button" className="button-quiet" onClick={onLock}>
             Lock
           </button>

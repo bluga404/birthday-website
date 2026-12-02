@@ -1,11 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Photo } from '../../lib/types';
 import { Memories } from './Memories';
 
 vi.mock('./PrivatePhoto', () => ({
   PrivatePhoto: ({ label }: { label: string }) => <div>{label}</div>,
 }));
+
+afterEach(cleanup);
 
 const photos: Photo[] = [
   {
@@ -67,5 +69,23 @@ describe('monthly memories', () => {
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
     fireEvent.keyDown(screen.getByLabelText(/Monthly photo slider/), { key: 'ArrowLeft' });
     expect(screen.getByRole('heading', { name: 'January' })).toBeInTheDocument();
+  });
+
+  it('keeps the owner preview route while scrolling into the monthly memories', () => {
+    window.location.hash = '#/preview';
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    render(
+      <Memories
+        photos={photos}
+        heroTitle="A story for you."
+        openingNote="A private note."
+        token="test"
+        preview
+      />,
+    );
+    fireEvent.click(screen.getByRole('link', { name: /Walk through our year/ }));
+    expect(window.location.hash).toBe('#/preview');
+    expect(scroll).toHaveBeenCalledOnce();
   });
 });
