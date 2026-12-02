@@ -263,7 +263,7 @@ export function App() {
     <div className="birthday-site">
       <header className="site-bar">
         <a href={route.view === 'preview' ? '#/preview' : '#/'} className="site-bar__brand">
-          A day for you <span aria-hidden="true">✳</span>
+          My T&apos;rex Birthday <span aria-hidden="true">✳</span>
         </a>
         <nav aria-label="Birthday sections">
           <a
@@ -335,10 +335,6 @@ export function App() {
         {auth.role === 'recipient' && <ReplyForm token={auth.token} />}
         {route.view === 'preview' && <ReplyForm token={auth.token} preview />}
       </main>
-      <footer className="site-footer">
-        <span>A little piece of 2026, kept close.</span>
-        <span>Made with love, for you.</span>
-      </footer>
     </div>
   );
 }

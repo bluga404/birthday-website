@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react';
 import type { Photo } from '../../lib/types';
+import { CaptionSlider } from './CaptionSlider';
 import { PrivatePhoto } from './PrivatePhoto';
 import { loadPrivatePhoto, prefetchPrivatePhoto } from './photoCache';
 
@@ -140,10 +141,14 @@ export function Memories({ photos, heroTitle, openingNote, token, preview = fals
                 {String(index + 1).padStart(2, '0')} / {String(monthly.length).padStart(2, '0')}
               </span>
             </div>
-            <div className="memory-stage__details" aria-live="polite">
+            <div className="memory-stage__details">
               <p className="eyebrow">2026 MEMORY</p>
-              <h3>{monthNames[(active.month ?? 1) - 1]}</h3>
-              <p>{active.caption || 'A small moment, held close.'}</p>
+              <h3 aria-live="polite">{monthNames[(active.month ?? 1) - 1]}</h3>
+              <CaptionSlider
+                key={active.id}
+                caption={active.caption || 'A small moment, held close.'}
+                month={monthNames[(active.month ?? 1) - 1]}
+              />
               <div className="memory-stage__controls">
                 <button
                   type="button"
