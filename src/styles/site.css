@@ -676,6 +676,8 @@ label {
   margin-inline: auto;
 }
 .wish-card {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 1rem;
   padding: clamp(1.5rem, 4vw, 3rem);
@@ -691,20 +693,32 @@ label {
 .wish-card--tone-3 {
   background: #f3faff;
 }
-.wish-card__number {
+.wish-card__watermark {
+  position: absolute;
+  z-index: 0;
+  top: -0.3em;
+  right: -0.05em;
+  color: #c88d98;
+  opacity: 0.15;
   font-family: var(--serif);
-  color: #b78e8e;
-  font-size: 1.25rem;
+  font-size: clamp(13rem, 30vw, 22rem);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
 }
 .wish-card__message {
+  position: relative;
+  z-index: 1;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  margin: 1.5rem 0 2rem;
+  margin: 0 0 2rem;
   font-family: var(--serif);
   font-size: clamp(1.22rem, 2vw, 1.55rem);
   line-height: 1.5;
 }
 .wish-card__sender {
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: 0.78rem;
   font-weight: 750;
