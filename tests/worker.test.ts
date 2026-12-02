@@ -181,6 +181,38 @@ describe('birthday boundaries and private access', () => {
     ).toBe('I love it so much.');
   });
 
+  it('keeps personal letters private until reveal and reports their readiness separately', async () => {
+    const beforeMidnight = REVEAL_AT - 1;
+    const owner = await signIn('owner', beforeMidnight);
+    const recipient = await signIn('recipient', beforeMidnight);
+    const letters = [
+      { title: 'First', body: 'A private first letter.' },
+      { title: 'Second', body: 'A private second letter.', signoff: 'Love' },
+      { title: 'Third', body: 'A private third letter.' },
+    ];
+    await env.DB.prepare('INSERT INTO site_content (key, value, updated_at) VALUES (?, ?, ?)')
+      .bind('owner_letters', JSON.stringify(letters), beforeMidnight)
+      .run();
+
+    expect((await at('/api/admin/preview', beforeMidnight)).status).toBe(401);
+    expect(
+      (await at('/api/admin/preview', beforeMidnight, 'GET', undefined, recipient)).status,
+    ).toBe(403);
+    expect((await at('/api/experience', beforeMidnight, 'GET', undefined, recipient)).status).toBe(
+      423,
+    );
+    const preview = await at('/api/admin/preview', beforeMidnight, 'GET', undefined, owner);
+    expect(((await preview.json()) as { letters: typeof letters }).letters).toEqual(letters);
+    const readiness = await at('/api/admin/readiness', beforeMidnight, 'GET', undefined, owner);
+    expect(((await readiness.json()) as { lettersReady: boolean }).lettersReady).toBe(true);
+
+    await env.DB.prepare('UPDATE site_content SET value = ? WHERE key = ?')
+      .bind(JSON.stringify([{ ...letters[0], body: '' }, letters[1], letters[2]]), 'owner_letters')
+      .run();
+    const draftPreview = await at('/api/admin/preview', beforeMidnight, 'GET', undefined, owner);
+    expect(((await draftPreview.json()) as { letters: unknown[] }).letters).toEqual([]);
+  });
+
   it('validates text and forbids unsupported origins', async () => {
     const badName = await at(
       '/api/wishes',

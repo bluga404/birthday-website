@@ -34,6 +34,7 @@ beforeEach(() => {
   vi.mocked(getOwnerPreview).mockResolvedValue({
     heroTitle: 'My private title',
     openingNote: 'A private note',
+    letters: [],
     photos: [],
     wishes: [],
   });

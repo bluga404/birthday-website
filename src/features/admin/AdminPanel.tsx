@@ -6,6 +6,7 @@ type Readiness = {
   ready: boolean;
   heroTitleReady: boolean;
   openingNoteReady: boolean;
+  lettersReady: boolean;
   missingPhotos: string[];
   photoCount: number;
 };
@@ -89,9 +90,18 @@ export function AdminPanel({ token, revealed, onLock }: Props) {
               : '—'}
           </strong>
         </div>
+        <div>
+          <span>Your letters</span>
+          <strong>{readiness?.lettersReady ? 'Ready' : 'Draft'}</strong>
+        </div>
       </div>
       {readiness && readiness.missingPhotos.length > 0 && (
         <p className="admin__missing">Missing: {readiness.missingPhotos.join(', ')}</p>
+      )}
+      {readiness && !readiness.lettersReady && (
+        <p className="admin__missing">
+          Your three letters are still drafts. The rest of the birthday story can open without them.
+        </p>
       )}
       <div className="admin__tabs" role="tablist" aria-label="Wish status">
         {(['pending', 'approved', 'rejected'] as const).map((status) => (

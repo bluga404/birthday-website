@@ -27,10 +27,17 @@ export type Wish = {
   status?: WishStatus;
 };
 
+export type Letter = {
+  title: string;
+  body: string;
+  signoff?: string;
+};
+
 export type Experience = {
   heroTitle: string;
   openingNote: string;
   photos: Photo[];
+  letters: Letter[];
   wishes: Wish[];
 };
 

@@ -3,6 +3,7 @@ import { ApiError, getExperience, getOwnerPreview, getStatus, signIn } from '../
 import type { Auth, Experience, Role, SiteStatus } from '../lib/types';
 import { AdminPanel } from '../features/admin/AdminPanel';
 import { ReplyForm } from '../features/feedback/ReplyForm';
+import { Letters } from '../features/letters/Letters';
 import { Memories } from '../features/memories/Memories';
 import { Entrance } from '../features/reveal/Entrance';
 import { WishCards } from '../features/wishes/WishCards';
@@ -265,6 +266,18 @@ export function App() {
           >
             Memories
           </a>
+          {(experience.letters.length > 0 || route.view === 'preview') && (
+            <a
+              href="#letters"
+              onClick={(event) => {
+                if (route.view !== 'preview') return;
+                event.preventDefault();
+                document.getElementById('letters')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              Letters
+            </a>
+          )}
           <a
             href="#wishes"
             onClick={(event) => {
@@ -306,6 +319,7 @@ export function App() {
           token={auth.token}
           preview={route.view === 'preview'}
         />
+        <Letters letters={experience.letters} preview={route.view === 'preview'} />
         <WishCards wishes={experience.wishes} />
         {auth.role === 'recipient' && <ReplyForm token={auth.token} />}
         {route.view === 'preview' && <ReplyForm token={auth.token} preview />}
