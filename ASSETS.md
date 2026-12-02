@@ -31,7 +31,7 @@ For example, `private/photos/hero-her-1.webp` and `private/photos/month-12.jpg` 
 
 ## Your writing
 
-Copy [content.example.json](content.example.json) to `private/content.json`. Replace `heroTitle` with your short opening headline and `openingNote` with your note. Add a brief, descriptive `altText` for every photo. Monthly `caption` values are optional; leave them empty if you prefer the month and photo to speak for themselves. Keep all personal writing in the ignored `private/content.json`; never put it in `content.example.json`, `src/`, `public/`, or `index.html`.
+Copy [content.example.json](content.example.json) to `private/content.json`. Replace `heroTitle` with your short opening headline and `openingNote` with your note. Add a brief, descriptive `altText` for every photo. Monthly `caption` values are optional; leave them empty if you prefer the month and photo to speak for themselves. Separate caption paragraphs with `\n\n`; longer multi-paragraph captions become short manual text pages while the photo stays in place. Keep all personal writing in the ignored `private/content.json`; never put it in `content.example.json`, `src/`, `public/`, or `index.html`.
 
 The interface is in English. Your note and contributors' wishes can use natural language and emoji.
 

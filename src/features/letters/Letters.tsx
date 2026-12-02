@@ -47,7 +47,7 @@ export function Letters({ letters, preview = false }: Props) {
       >
         <span className="letter-envelope__flap" aria-hidden="true" />
         <span className="letter-envelope__seal" aria-hidden="true">
-          ✳
+          T
         </span>
         <span className="letter-envelope__inside">
           <span className="letter-envelope__eyebrow">FOR YOUR EYES ONLY</span>
