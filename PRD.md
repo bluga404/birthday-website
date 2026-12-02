@@ -50,7 +50,7 @@ The shared contributor link does not verify identity. A display name is what the
 
 1. **Opening:** A restrained composition of three portrait photos: two of her and one of the couple, with a short note written by the owner. No solo photo of the owner.
 2. **Monthly memories:** A manually controlled slider with one portrait photo for every month from January through December 2026. Each slide shows its month and may have a short caption. The December photo is already available.
-3. **Wishes:** Cards show the sender's chosen display name and original text. Only approved wishes appear.
+3. **Wishes:** A manually controlled slider shows one approved wish at a time, with the sender's chosen display name and full original text. Cards grow to fit messages of different lengths.
 4. **Private reply:** An optional-to-launch section available after she has seen the gift. It contains three required, warmly phrased fields: her thoughts about the website, her hopes or wishes for next year, and a dream or gift she would love next year. She may edit submitted answers. There is no rating scale or Delete button in her interface.
 
 The owner has already selected the 15 portrait photos and has the note and captions. Development uses portrait image placeholders and clearly marked placeholder copy until the owner supplies the actual files and wording. Placeholders must be removed from the launch experience.
@@ -74,7 +74,7 @@ The owner has already selected the 15 portrait photos and has the note and capti
 
 Use a minimalist, romantic design with generous whitespace and clear hierarchy. The interface language is English; contributors may write wishes in any language. Use the supplied palette: `#ffc6c6`, `#ffecdf`, `#fffdf6`, `#e5f9f5`, and `#cfefff`, plus deep warm brown such as `#3d3030` for text and controls. Cream should be the main background; blush and peach carry most accents; mint and blue should be used sparingly.
 
-The opening photos should form a subtle, staggered grid on wider screens and a clean portrait layout on phones. The monthly slider should support touch swipes, visible previous/next controls, keyboard use, month labels, and optional captions. It must not autoplay. Animations should be restrained, with reduced-motion support. Wish cards should remain easy to scan in a single column on phones and may form multiple columns on wider screens. Keep controls, focus states, and body text legible against the light palette.
+The opening photos should form a subtle, staggered grid on wider screens and a clean portrait layout on phones. The monthly slider should support touch swipes, visible previous/next controls, keyboard use, month labels, and optional captions. It must not autoplay. The wish slider should show one complete message at a time with previous/next buttons, swipe and keyboard support, and a position counter; it must not autoplay or clip long messages. Animations should be restrained, with reduced-motion support. Keep controls, focus states, and body text legible against the light palette.
 
 ## 5. Architecture and deployment model
 
