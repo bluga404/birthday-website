@@ -69,8 +69,8 @@ if (!content.photos || typeof content.photos !== 'object' || Array.isArray(conte
 
 let letters = null;
 if (content.letters !== undefined) {
-  if (!Array.isArray(content.letters) || content.letters.length !== 3) {
-    fail('content.json needs exactly three letters.');
+  if (!Array.isArray(content.letters) || content.letters.length !== 1) {
+    fail('content.json needs exactly one letter.');
   }
   letters = content.letters.map((letter, index) => {
     if (!letter || typeof letter !== 'object' || Array.isArray(letter)) {
@@ -145,11 +145,11 @@ const statements = [
   ),
 ];
 if (letters) {
-  if (letters.every((letter) => letter.body)) {
+  if (letters[0].body) {
     statements.push(
       `INSERT INTO site_content (key, value, updated_at) VALUES ('owner_letters', ${sql(JSON.stringify(letters))}, ${Date.now()}) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;`,
     );
-    console.log('Three private letters are complete and will be stored in D1.');
+    console.log('The private letter is complete and will be stored in D1.');
   } else {
     statements.push("DELETE FROM site_content WHERE key = 'owner_letters';");
     console.log(

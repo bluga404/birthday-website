@@ -91,7 +91,7 @@ export function AdminPanel({ token, revealed, onLock }: Props) {
           </strong>
         </div>
         <div>
-          <span>Your letters</span>
+          <span>Your letter</span>
           <strong>{readiness?.lettersReady ? 'Ready' : 'Draft'}</strong>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function AdminPanel({ token, revealed, onLock }: Props) {
       )}
       {readiness && !readiness.lettersReady && (
         <p className="admin__missing">
-          Your three letters are still drafts. The rest of the birthday story can open without them.
+          Your letter is still a draft. The rest of the birthday story can open without it.
         </p>
       )}
       <div className="admin__tabs" role="tablist" aria-label="Wish status">

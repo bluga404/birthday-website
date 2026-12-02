@@ -195,7 +195,7 @@ function privateLetters(value: string | undefined): OwnerLetter[] {
   if (!value) return [];
   try {
     const parsed: unknown = JSON.parse(value);
-    if (!Array.isArray(parsed) || parsed.length !== 3) return [];
+    if (!Array.isArray(parsed) || parsed.length !== 1) return [];
     if (
       !parsed.every(
         (letter) =>
@@ -409,7 +409,7 @@ async function route(request: Request, env: Env, now: number): Promise<Response>
     const copy = new Map(copyResult.results.map((item) => [item.key, item.value]));
     const heroTitleReady = Boolean(copy.get('hero_title')?.trim());
     const openingNoteReady = Boolean(copy.get('opening_note')?.trim());
-    const lettersReady = privateLetters(copy.get('owner_letters')).length === 3;
+    const lettersReady = privateLetters(copy.get('owner_letters')).length === 1;
     const missingPhotos = photos.results
       .filter((photo) => !storedKeys.has(photo.object_key))
       .map((photo) => photo.id);

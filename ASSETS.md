@@ -35,11 +35,11 @@ Copy [content.example.json](content.example.json) to `private/content.json`. Rep
 
 The interface is in English. Your note and contributors' wishes can use natural language and emoji.
 
-## Three private letters
+## Your private letter
 
-The birthday story has three tap-to-open letters after the monthly photos. Edit the `letters` array in ignored `private/content.json`: each letter has a short `title`, your own `body`, and an optional `signoff`. You can use paragraph breaks inside a JSON string as `\n\n`. The three suggested themes are what you admire about her, a shared memory, and your wish for your future together; change the titles and themes however you like.
+The birthday story has one tap-to-open letter after the monthly photos. Edit the single object in the `letters` array of ignored `private/content.json`: give it a short `title`, your own `body`, and an optional `signoff`. You can use paragraph breaks inside a JSON string as `\n\n`. Write about anything you want her to hear; the sample title is only a starting point.
 
-The owner preview shows sample letters until all three bodies are written. An incomplete set is **not sent to her site**. After writing all three, run `npm run upload:content -- --partial` and check that the owner desk says **Your letters: Ready**. Keep every real letter in `private/content.json`, never in public source files.
+The owner preview shows a sample letter until its body is written. An empty draft is **not sent to her site**. After writing it, run `npm run upload:content -- --partial` and check that the owner desk says **Your letter: Ready**. Keep the real letter in `private/content.json`, never in public source files.
 
 ## Passphrases and invitation
 
@@ -47,4 +47,4 @@ Prepare a personal passphrase to give her at **23:00 WIB on December 6**. Keep i
 
 ## When the files are ready
 
-Run `npm run upload:content` to send all 15 photos to private Cloudflare KV storage and the headline, note, captions, and completed letters to D1. While preparing photos, `npm run upload:content -- --partial` uploads the writing and any photos already present. Use `npm run upload:content -- --local` for local rehearsal. The owner page has a readiness check that lists any missing photos. The full story stays locked until **00:00 WIB on December 7**.
+Run `npm run upload:content` to send all 15 photos to private Cloudflare KV storage and the headline, note, captions, and completed letter to D1. While preparing photos, `npm run upload:content -- --partial` uploads the writing and any photos already present. Use `npm run upload:content -- --local` for local rehearsal. The owner page has a readiness check that lists any missing photos. The full story stays locked until **00:00 WIB on December 7**.

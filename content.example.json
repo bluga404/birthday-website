@@ -1,11 +1,7 @@
 {
   "heroTitle": "Write your own short headline here.",
   "openingNote": "Write your own short note here.",
-  "letters": [
-    { "title": "What I admire about you", "body": "", "signoff": "" },
-    { "title": "A moment I’ll keep", "body": "", "signoff": "" },
-    { "title": "My wish for us", "body": "", "signoff": "" }
-  ],
+  "letters": [{ "title": "A letter for you", "body": "", "signoff": "" }],
   "photos": {
     "hero-her-1": { "altText": "Portrait of her smiling" },
     "hero-her-2": { "altText": "Portrait of her outdoors" },

@@ -5,7 +5,7 @@ import { AdminPanel } from '../features/admin/AdminPanel';
 import { ReplyForm } from '../features/feedback/ReplyForm';
 import { Letters } from '../features/letters/Letters';
 import { Memories } from '../features/memories/Memories';
-import { clearPrivatePhotoCache } from '../features/memories/photoCache';
+import { clearPrivatePhotoCache, prefetchPrivatePhoto } from '../features/memories/photoCache';
 import { Entrance } from '../features/reveal/Entrance';
 import { WishCards } from '../features/wishes/WishCards';
 import { WishForm } from '../features/wishes/WishForm';
@@ -99,6 +99,9 @@ export function App() {
     let active = true;
     setExperience(null);
     setExperienceError(null);
+    for (const id of ['hero-her-1', 'hero-her-2', 'hero-together']) {
+      prefetchPrivatePhoto(auth.token, id);
+    }
     const load = route.view === 'preview' ? getOwnerPreview : getExperience;
     load(auth.token)
       .then((result) => {
@@ -281,7 +284,7 @@ export function App() {
                 document.getElementById('letters')?.scrollIntoView({ behavior: 'smooth' });
               }}
             >
-              Letters
+              Letter
             </a>
           )}
           <a
