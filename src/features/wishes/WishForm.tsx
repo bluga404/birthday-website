@@ -35,11 +35,10 @@ export function WishForm({ inviteToken, status }: Props) {
         <a className="subtle-link" href="#/">
           ← Birthday entrance
         </a>
-        <p className="eyebrow">A SMALL NOTE FOR SOMEONE SPECIAL</p>
-        <h1>Help make her day a little brighter.</h1>
+        <p className="eyebrow">A SMALL NOTE/WISH/MESSAGE FOR NAOMI ^^</p>
+        <h1>Help me make her birthday a little brighter.</h1>
         <p className="wish-page__intro">
-          A few words from you will become part of a private birthday keepsake. Only the two of us
-          will see it after I approve it.
+          A few words from you will become part of a private birthday keepsake.
         </p>
         {sent ? (
           <div className="success-card" role="status">
@@ -68,7 +67,7 @@ export function WishForm({ inviteToken, status }: Props) {
               required
               placeholder="Your name or nickname"
             />
-            <label htmlFor="wish-message">Your birthday wish</label>
+            <label htmlFor="wish-message">Your wish</label>
             <textarea
               id="wish-message"
               value={message}
@@ -78,10 +77,7 @@ export function WishForm({ inviteToken, status }: Props) {
               rows={7}
               placeholder="Write in your own words…"
             />
-            <p className="form-hint">
-              One wish per person, in any language you like. Wishes are reviewed before she sees
-              them.
-            </p>
+            <p className="form-hint">Write your wish in any language you like.</p>
             {error && (
               <p className="form-error" role="alert">
                 {error}
