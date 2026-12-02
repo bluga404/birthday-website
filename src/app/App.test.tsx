@@ -40,6 +40,7 @@ beforeEach(() => {
     heroTitle: 'My private title',
     openingNote: 'A private note',
     letters: [],
+    verse: null,
     photos: [],
     wishes: [],
   });

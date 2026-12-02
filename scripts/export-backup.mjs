@@ -10,14 +10,29 @@ mkdirSync(target, { recursive: true, mode: 0o700 });
 
 const result = spawnSync(
   wrangler,
-  ['d1', 'export', 'birthday-db', '--remote', '--output', join(target, 'birthday-db.sql'), '--yes'],
+  [
+    'd1',
+    'export',
+    'birthday-db',
+    '--remote',
+    '--output',
+    join(target, 'birthday-db.sql'),
+    '--skip-confirmation',
+  ],
   {
     cwd: root,
-    stdio: 'inherit',
+    stdio: ['inherit', 'pipe', 'pipe'],
   },
 );
 if (result.error) throw result.error;
-if (result.status !== 0) throw new Error(`D1 export failed with code ${result.status}.`);
+if (result.status !== 0) {
+  const output = `${result.stdout.toString()}\n${result.stderr.toString()}`.replace(
+    /https:\/\/\S+/g,
+    '[redacted download URL]',
+  );
+  console.error(output);
+  throw new Error(`D1 export failed with code ${result.status}.`);
+}
 
 const privateDir = join(root, 'private');
 for (const name of ['photos', 'content.json']) {

@@ -33,11 +33,17 @@ export type Letter = {
   signoff?: string;
 };
 
+export type VerseQuote = {
+  reference: string;
+  text: string;
+};
+
 export type Experience = {
   heroTitle: string;
   openingNote: string;
   photos: Photo[];
   letters: Letter[];
+  verse: VerseQuote | null;
   wishes: Wish[];
 };
 

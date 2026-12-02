@@ -87,6 +87,7 @@ export const getReadiness = (token: string) =>
     heroTitleReady: boolean;
     openingNoteReady: boolean;
     lettersReady: boolean;
+    verseReady: boolean;
     missingPhotos: string[];
     photoCount: number;
   }>('/api/admin/readiness', { token });

@@ -7,6 +7,7 @@ type Readiness = {
   heroTitleReady: boolean;
   openingNoteReady: boolean;
   lettersReady: boolean;
+  verseReady: boolean;
   missingPhotos: string[];
   photoCount: number;
 };
@@ -93,6 +94,10 @@ export function AdminPanel({ token, revealed, onLock }: Props) {
         <div>
           <span>Your letter</span>
           <strong>{readiness?.lettersReady ? 'Ready' : 'Draft'}</strong>
+        </div>
+        <div>
+          <span>Verse</span>
+          <strong>{readiness?.verseReady ? 'Ready' : 'Missing'}</strong>
         </div>
       </div>
       {readiness && readiness.missingPhotos.length > 0 && (

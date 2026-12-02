@@ -99,6 +99,27 @@ if (content.letters !== undefined) {
   });
 }
 
+let verse = null;
+if (content.verse !== undefined) {
+  if (!content.verse || typeof content.verse !== 'object' || Array.isArray(content.verse)) {
+    fail('verse must contain a reference and text.');
+  }
+  if (
+    typeof content.verse.reference !== 'string' ||
+    !content.verse.reference.trim() ||
+    [...content.verse.reference.trim()].length > 80
+  ) {
+    fail('verse reference must be 1–80 characters.');
+  }
+  if (typeof content.verse.text !== 'string' || [...content.verse.text.trim()].length > 5000) {
+    fail('verse text must be at most 5000 characters.');
+  }
+  verse = {
+    reference: content.verse.reference.trim(),
+    text: content.verse.text.trim(),
+  };
+}
+
 const files = existsSync(photosDir) ? readdirSync(photosDir) : [];
 const uploads = ids.flatMap((id) => {
   const matches = files.filter((name) => {
@@ -157,12 +178,22 @@ if (letters) {
     );
   }
 }
+if (verse) {
+  if (verse.text) {
+    statements.push(
+      `INSERT INTO site_content (key, value, updated_at) VALUES ('verse_quote', ${sql(JSON.stringify(verse))}, ${Date.now()}) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;`,
+    );
+    console.log('The private scripture quote is complete and will be stored in D1.');
+  } else {
+    statements.push("DELETE FROM site_content WHERE key = 'verse_quote';");
+  }
+}
 const tempDir = mkdtempSync(join(tmpdir(), 'birthday-content-'));
 const sqlPath = join(tempDir, 'content.sql');
 try {
   writeFileSync(sqlPath, statements.join('\n'), { mode: 0o600 });
   run(['d1', 'execute', 'birthday-db', mode, '--file', sqlPath, '--yes']);
-  console.log('Opening headline, note, letters, and available photo metadata updated in D1.');
+  console.log('Opening headline, note, letter, verse, and photo metadata updated in D1.');
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
 }

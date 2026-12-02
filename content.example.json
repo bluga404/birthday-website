@@ -1,6 +1,7 @@
 {
   "heroTitle": "Write your own short headline here.",
   "openingNote": "Write your own short note here.",
+  "verse": { "reference": "Matius 13:18–23", "text": "" },
   "letters": [{ "title": "A letter for you", "body": "", "signoff": "" }],
   "photos": {
     "hero-her-1": { "altText": "Portrait of her smiling" },

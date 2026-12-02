@@ -31,7 +31,7 @@ For example, `private/photos/hero-her-1.webp` and `private/photos/month-12.jpg` 
 
 ## Your writing
 
-Copy [content.example.json](content.example.json) to `private/content.json`. Replace `heroTitle` with your short opening headline and `openingNote` with your note. Add a brief, descriptive `altText` for every photo. Monthly `caption` values are optional; leave them empty if you prefer the month and photo to speak for themselves. Do not add private writing to `src/`, `public/`, or `index.html`.
+Copy [content.example.json](content.example.json) to `private/content.json`. Replace `heroTitle` with your short opening headline and `openingNote` with your note. Add a brief, descriptive `altText` for every photo. Monthly `caption` values are optional; leave them empty if you prefer the month and photo to speak for themselves. Keep all personal writing in the ignored `private/content.json`; never put it in `content.example.json`, `src/`, `public/`, or `index.html`.
 
 The interface is in English. Your note and contributors' wishes can use natural language and emoji.
 
@@ -41,10 +41,14 @@ The birthday story has one tap-to-open letter after the monthly photos. Edit the
 
 The owner preview shows a sample letter until its body is written. An empty draft is **not sent to her site**. After writing it, run `npm run upload:content -- --partial` and check that the owner desk says **Your letter: Ready**. Keep the real letter in `private/content.json`, never in public source files.
 
+## Scripture quote
+
+The italic scripture section appears immediately after the 2026 photo journey. Its `reference` and `text` live in the `verse` object of ignored `private/content.json`. The selected passage is **Matius 13:18–23**, using the wording supplied by the owner. Leave `text` empty to omit the section. The owner desk reports whether the quote is ready.
+
 ## Passphrases and invitation
 
 Prepare a personal passphrase to give her at **23:00 WIB on December 6**. Keep it distinct from your owner passphrase. The owner passphrase, shared invitation token, and session signing secret are already generated in the ignored `private/secrets.json`; see [README.md](README.md) for deployment. Give contributors only their shared wish link. Send her the site link around **23:50 WIB**, without the contributor token.
 
 ## When the files are ready
 
-Run `npm run upload:content` to send all 15 photos to private Cloudflare KV storage and the headline, note, captions, and completed letter to D1. While preparing photos, `npm run upload:content -- --partial` uploads the writing and any photos already present. Use `npm run upload:content -- --local` for local rehearsal. The owner page has a readiness check that lists any missing photos. The full story stays locked until **00:00 WIB on December 7**.
+Run `npm run upload:content` to send all 15 photos to private Cloudflare KV storage and the headline, note, captions, and completed letter, and scripture quote to D1. While preparing photos, `npm run upload:content -- --partial` uploads the writing and any photos already present. Use `npm run upload:content -- --local` for local rehearsal. The owner page has a readiness check that lists any missing photos. The full story stays locked until **00:00 WIB on December 7**.
