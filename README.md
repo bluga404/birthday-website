@@ -8,7 +8,7 @@ A small private birthday website for December 7, 2026. The public React/Vite she
 2. Copy `.dev.vars.example` to `.dev.vars` and replace the sample values with local test values. This file is ignored.
 3. Run `npm run db:migrate:local`.
 4. Run `npm run dev`. Vite serves the website at `http://127.0.0.1:5173/birthday-website/`; Wrangler serves the API at `http://127.0.0.1:8787`.
-5. Open `#/owner` for moderation or `#/contribute?token=YOUR_INVITE_TOKEN` for the separate contributor page. The recipient route is the site root.
+5. Open `#/owner` for moderation, `#/preview` for an owner-only preview of the birthday site, or `#/contribute?token=YOUR_INVITE_TOKEN` for the separate contributor page. The recipient route is the site root.
 
 The API enforces the actual 2026 WIB cutoff and reveal. Automated tests inject boundary times to rehearse behavior before the date arrives. A page refresh clears the browser's in-memory access token, while changing tabs keeps it.
 
@@ -29,7 +29,7 @@ Run `npm run prepare:secrets` once. It creates an ignored `private/secrets.json`
 }
 ```
 
-Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. Run `npm run prepare:links` to write the exact recipient, contributor, and owner URLs to the ignored `private/links.txt`. Give contributors only their shared wish link. The recipient URL has no token.
+Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. Run `npm run prepare:links` to write the exact recipient, contributor, owner review, and owner preview URLs to the ignored `private/links.txt`. Give contributors only their shared wish link. The recipient URL has no token. The owner preview requires your owner passphrase, displays any missing photos as placeholders, and keeps her actual birthday entrance locked until midnight.
 
 ## Deployment order
 

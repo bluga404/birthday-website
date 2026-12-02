@@ -97,8 +97,26 @@ describe('birthday boundaries and private access', () => {
     expect((await at('/api/admin/wishes', now, 'GET', undefined, recipient)).status).toBe(403);
     const owner = await signIn('owner', now);
     expect((await at('/api/admin/wishes', now, 'GET', undefined, owner)).status).toBe(200);
+    expect((await at('/api/experience', now, 'GET', undefined, owner)).status).toBe(423);
+    expect((await at('/api/admin/preview', now)).status).toBe(401);
+    expect((await at('/api/admin/preview', now, 'GET', undefined, recipient)).status).toBe(403);
+    const preview = await at('/api/admin/preview', now, 'GET', undefined, owner);
+    expect(preview.status).toBe(200);
+    const previewData = (await preview.json()) as {
+      photos: { id: string; available: boolean }[];
+    };
+    expect(previewData.photos).toHaveLength(15);
+    expect(previewData.photos.every((photo) => !photo.available)).toBe(true);
 
     await env.PHOTOS.put('hero-her-1', new Uint8Array([1, 2, 3]));
+    const updatedPreview = await at('/api/admin/preview', now, 'GET', undefined, owner);
+    const updatedData = (await updatedPreview.json()) as {
+      photos: { id: string; available: boolean }[];
+    };
+    expect(updatedData.photos.find((photo) => photo.id === 'hero-her-1')?.available).toBe(true);
+    expect(updatedData.photos.find((photo) => photo.id === 'month-01')?.available).toBe(false);
+    expect((await at('/api/photos/hero-her-1', now, 'GET', undefined, owner)).status).toBe(200);
+    expect((await at('/api/photos/hero-her-1', now, 'GET', undefined, recipient)).status).toBe(423);
     expect((await at('/api/photos/hero-her-1', REVEAL_AT, 'GET')).status).toBe(401);
     const photo = await at('/api/photos/hero-her-1', REVEAL_AT, 'GET', undefined, recipient);
     expect(photo.status).toBe(200);

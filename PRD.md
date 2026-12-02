@@ -44,6 +44,7 @@ The shared contributor link does not verify identity. A display name is what the
 - At **00:00 on December 7, 2026 WIB**, an open page checks the server and reveals the experience without requiring her to refresh. The canonical UTC reveal instant is **2026-12-06T17:00:00Z**; the submission cutoff is **2026-12-06T15:00:00Z**.
 - After the reveal, the countdown is replaced by the birthday opening. It never becomes negative or resets for 2027.
 - Refreshing the page clears her access and requires the passphrase again. Switching to another browser tab and back does not. The owner's private page follows the same session approach.
+- Before midnight, the owner may use a separate owner-only preview to inspect the birthday layout with the actual content uploaded so far. Missing monthly photos appear as placeholders and the reply form is read only. This does not change the recipient's reveal time.
 
 ### Birthday content and order
 
@@ -80,9 +81,9 @@ The opening photos should form a subtle, staggered grid on wider screens and a c
 - **Frontend:** React with Vite, built as static files and published from the `gh-pages` branch to GitHub Pages. The site address is `https://bluga404.github.io/birthday-website/`; configure Vite's base path as `/birthday-website/`. Use hash-based client navigation or another GitHub Pages-compatible route strategy so direct entry to the contributor and owner views works. The local `npm run publish:pages` command checks, builds, and pushes the static output because the account's billing lock prevents custom GitHub Actions jobs from starting.
 - **Backend:** One Cloudflare Worker exposes the REST API, enforces the WIB deadlines and role checks, validates input, and serves protected photos.
 - **Database:** Cloudflare D1 stores wishes, the recipient's reply, photo metadata, and private text content.
-- **Photo storage:** Cloudflare KV stores the 15 compressed real photos. The Worker reads and serves them only after authentication and the reveal time. A documented local command uploads or replaces files; there is no image-upload UI in the MVP.
+- **Photo storage:** Cloudflare KV stores the 15 compressed real photos. The Worker serves them after owner authentication for private preview, or after recipient authentication and the reveal time. A documented local command uploads or replaces files; there is no image-upload UI in the MVP.
 - **Secrets:** The separate recipient and owner credentials, invitation secret, and token-signing key are stored as Worker secrets. No secret appears in Vite environment variables shipped to browsers.
-- **Client access:** The API returns a short-lived authorization token after a valid passphrase. Keep it in the live page's memory only, so refresh requires a new passphrase while switching tabs does not. The Worker must still verify the token and reveal time on every protected request.
+- **Client access:** The API returns a short-lived authorization token after a valid passphrase. Keep it in the live page's memory only, so refresh requires a new passphrase while switching tabs does not. The Worker verifies the token and applies the reveal time to recipient content requests; owner preview requires the owner role.
 
 The free Cloudflare limits should be checked during provisioning and before uploading the photos. Optimize portraits to fit comfortably within available storage and mobile data budgets. Maintain a private offline export of messages, feedback, copy, and original photos; a free service cannot promise perpetual availability.
 
@@ -109,13 +110,14 @@ All protected endpoints return no private data without a valid role token. The p
 | `POST /api/auth`              | Passphrase                       | Accepts role and passphrase; returns a short-lived token and its expiry. Authentication may succeed before midnight, but content remains locked. |
 | `POST /api/wishes`            | Shared invitation secret         | Validates and stores a pending wish before 22:00 WIB; returns a submission confirmation.                                                         |
 | `GET /api/experience`         | Recipient or owner, after reveal | Returns private note, photo metadata, and approved wishes in display order.                                                                      |
-| `GET /api/photos/:id`         | Recipient or owner, after reveal | Streams a private photo with a correct media type and no public-cache permission.                                                                |
+| `GET /api/admin/preview`      | Owner                            | Returns uploaded private copy, photo metadata and availability, and approved wishes for a preview before or after reveal.                        |
+| `GET /api/photos/:id`         | Owner, or recipient after reveal | Streams a private photo with a correct media type and no public-cache permission.                                                                |
 | `GET /api/admin/wishes`       | Owner                            | Lists wishes by status for review.                                                                                                               |
 | `PATCH /api/admin/wishes/:id` | Owner                            | Changes status to approved or rejected; does not edit message text.                                                                              |
 | `GET /api/feedback`           | Recipient or owner               | Returns the private three-part response, if saved.                                                                                               |
 | `PUT /api/feedback`           | Recipient                        | Creates or replaces her three required answers; updates the saved timestamp.                                                                     |
 
-Use consistent responses for missing credentials, insufficient role, content locked before midnight, submissions closed after the cutoff, invalid input, rate limits, and temporary backend failure. Do not reveal protected data in error bodies. The owner view is available for moderation before midnight, but the production experience and photos remain gated until the reveal.
+Use consistent responses for missing credentials, insufficient role, content locked before midnight, submissions closed after the cutoff, invalid input, rate limits, and temporary backend failure. Do not reveal protected data in error bodies. The owner may moderate and preview before midnight; the recipient's experience and photos remain gated until the reveal.
 
 ## 8. Security, privacy, and edge cases
 

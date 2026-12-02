@@ -410,6 +410,14 @@ label {
 .birthday-site {
   background: var(--cream);
 }
+.preview-banner {
+  padding: 0.75rem 1.35rem;
+  background: var(--mint);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-align: center;
+  font-size: 0.85rem;
+}
 .site-bar {
   position: sticky;
   top: 0;

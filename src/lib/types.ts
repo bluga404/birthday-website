@@ -16,6 +16,7 @@ export type Photo = {
   order: number;
   caption: string | null;
   altText: string;
+  available?: boolean;
 };
 
 export type Wish = {

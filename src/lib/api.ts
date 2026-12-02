@@ -62,6 +62,8 @@ export const signIn = (role: Role, passphrase: string) =>
 
 export const getExperience = (token: string) => call<Experience>('/api/experience', { token });
 
+export const getOwnerPreview = (token: string) => call<Experience>('/api/admin/preview', { token });
+
 export const sendWish = (inviteToken: string, displayName: string, message: string) =>
   call<{ id: string; status: 'pending' }>('/api/wishes', {
     method: 'POST',

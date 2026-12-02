@@ -14,6 +14,8 @@ export function PrivatePhoto({ photo, token, label, className = '' }: Props) {
     setUrl(null);
     setFailed(false);
 
+    if (photo.available === false) return;
+
     getPrivatePhoto(token, photo.id)
       .then((blob) => {
         objectUrl = URL.createObjectURL(blob);
@@ -28,7 +30,7 @@ export function PrivatePhoto({ photo, token, label, className = '' }: Props) {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [photo.id, token]);
+  }, [photo.id, photo.available, token]);
 
   return (
     <div className={`photo-frame ${className}`}>
@@ -38,11 +40,17 @@ export function PrivatePhoto({ photo, token, label, className = '' }: Props) {
         <div
           className="photo-frame__placeholder"
           role="img"
-          aria-label={failed ? `${label} is temporarily unavailable` : `${label} is loading`}
+          aria-label={
+            photo.available === false
+              ? `${label} is not uploaded yet`
+              : failed
+                ? `${label} is temporarily unavailable`
+                : `${label} is loading`
+          }
         >
           <span className="photo-frame__arc" aria-hidden="true" />
           <span className="photo-frame__placeholder-label">
-            {failed ? 'Photo unavailable' : label}
+            {photo.available === false ? 'Photo to come' : failed ? 'Photo unavailable' : label}
           </span>
         </div>
       )}
