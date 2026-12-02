@@ -1,6 +1,6 @@
 # Birthday keepsake
 
-A small private birthday website for December 7, 2026. The public React/Vite shell lives on GitHub Pages; a Cloudflare Worker protects the photo story, wish book, and reply. D1 stores text and moderation state; KV stores the 15 portraits. See [PRD.md](PRD.md) for the product decisions and [ASSETS.md](ASSETS.md) for the exact asset handoff.
+A small private birthday website for December 7, 2026. The public React/Vite shell lives on GitHub Pages for contributors and at a neutral Cloudflare Pages address for the recipient. A Cloudflare Worker protects the photo story, wish book, and reply. D1 stores text and moderation state; KV stores the 15 portraits. See [PRD.md](PRD.md) for the product decisions and [ASSETS.md](ASSETS.md) for the exact asset handoff.
 
 ## Local setup
 
@@ -33,16 +33,16 @@ Run `npm run prepare:secrets` once. It creates an ignored `private/secrets.json`
 }
 ```
 
-Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. Run `npm run prepare:links` to write the exact recipient, contributor, owner review, and owner preview URLs to the ignored `private/links.txt`. Give contributors only their shared wish link. The recipient URL has no token. The owner preview requires your owner passphrase, displays any missing photos as placeholders, and keeps her actual birthday entrance locked until midnight.
+Run `npm run deploy:secrets` to validate and upload the values as Cloudflare Worker secrets. Run `npm run prepare:links` to write the exact recipient, contributor, owner review, and owner preview URLs to the ignored `private/links.txt`. Give contributors only their shared wish link. The recipient URL is `https://little-chapters-2026.pages.dev/` and has no token. The owner preview requires your owner passphrase, displays any missing photos as placeholders, and keeps her actual birthday entrance locked until midnight.
 
 ## Deployment order
 
-The code repository has been reviewed and made public for free GitHub Pages. Pages publishes the root of the `gh-pages` branch. GitHub Actions could not start because GitHub reported an account billing lock, so `npm run publish:pages` runs the checks and build locally, then pushes only `dist/` to that branch. The public shell can publish before the photos arrive so invited people can submit wishes. The Worker keeps the private story unavailable until the exact midnight reveal **and** the headline, note, and all 15 photos are ready.
+The code repository has been reviewed and made public for free GitHub Pages. GitHub Pages publishes the root of the `gh-pages` branch; the recipient uses a separate Cloudflare Pages Direct Upload project so her shared URL does not contain the GitHub username. The repository and browser-delivered code remain public. GitHub Actions could not start because GitHub reported an account billing lock, so deployment runs locally. The Worker keeps the private story unavailable until the exact midnight reveal **and** the headline, note, and all 15 photos are ready.
 
 1. Run `npm run test`, `npm run lint`, `npm run build`, and `npm run check:worker`.
 2. Upload Worker secrets with `npm run deploy:secrets`, then run `npm run deploy:api`.
-3. Merge reviewed source changes into `main`, then run `npm run publish:pages` from `main` to update GitHub Pages. Check the public entry and contributor form on phone and desktop. GitHub's branch based Pages deployment may take a minute after the push.
-4. Run `npm run prepare:links` and share only the contributor link with invitees before **22:00 WIB December 6**.
+3. Merge reviewed source changes into `main`, then run `npm run publish:pages` to update GitHub Pages and `npm run publish:recipient` to build with a root base path and upload to Cloudflare Pages. The second build replaces the local ignored `dist/` folder only. Check both public entries on phone and desktop. GitHub's branch based Pages deployment may take a minute after the push.
+4. Run `npm run prepare:links` and share only the GitHub Pages contributor link with invitees before **22:00 WIB December 6**. Give her only the neutral recipient link near midnight.
 5. Put the final 15 photos and copy in `private/`, run `npm run upload:content`, and check `#/owner` for content readiness. Run `npm run export:backup` and keep a copy off the public repository.
 6. Review remaining pending wishes before giving her the passphrase at **23:00 WIB** and site link around **23:50 WIB**. Verify the midnight reveal on a phone.
 

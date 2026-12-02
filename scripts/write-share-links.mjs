@@ -7,12 +7,13 @@ if (typeof secrets.INVITE_TOKEN !== 'string' || !secrets.INVITE_TOKEN) {
   throw new Error('The invitation token is missing from private/secrets.json.');
 }
 
-const base = 'https://bluga404.github.io/birthday-website/';
+const recipientBase = 'https://little-chapters-2026.pages.dev/';
+const contributorBase = 'https://bluga404.github.io/birthday-website/';
 const links = [
-  `Recipient site: ${base}`,
-  `Contributor form: ${base}#/contribute?token=${encodeURIComponent(secrets.INVITE_TOKEN)}`,
-  `Owner review: ${base}#/owner`,
-  `Owner preview: ${base}#/preview`,
+  `Recipient site: ${recipientBase}`,
+  `Contributor form: ${contributorBase}#/contribute?token=${encodeURIComponent(secrets.INVITE_TOKEN)}`,
+  `Owner review: ${contributorBase}#/owner`,
+  `Owner preview: ${contributorBase}#/preview`,
 ].join('\n');
 
 writeFileSync(join(privateDir, 'links.txt'), `${links}\n`, { mode: 0o600 });
