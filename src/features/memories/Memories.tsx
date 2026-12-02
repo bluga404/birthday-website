@@ -66,7 +66,7 @@ export function Memories({ photos, heroTitle, openingNote, token, preview = fals
     <>
       <section className="hero section-shell" id="opening" aria-labelledby="hero-title">
         <div className="hero__copy">
-          <p className="eyebrow">FOR THE GIRL WHO MAKES ORDINARY DAYS GLOW</p>
+          <p className="eyebrow">To My one and only girlfriend</p>
           <h1 id="hero-title">{heroTitle || 'A story for you.'}</h1>
           <p className="hero__note">{openingNote || 'A letter made just for you will be here.'}</p>
           <a
