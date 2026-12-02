@@ -32,10 +32,7 @@ export function WishForm({ inviteToken, status }: Props) {
   return (
     <main className="wish-page page-shell">
       <div className="wish-page__card">
-        <a className="subtle-link" href="#/">
-          ← Birthday entrance
-        </a>
-        <p className="eyebrow">A SMALL NOTE/WISH/MESSAGE FOR NAOMI ^^</p>
+        <p className="eyebrow">A BIRTHDAY WISH FOR NAOMI</p>
         <h1>Help me make her birthday a little brighter.</h1>
         <p className="wish-page__intro">
           A few words from you will become part of a private birthday keepsake.

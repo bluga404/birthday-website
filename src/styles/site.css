@@ -370,7 +370,7 @@ label {
   box-shadow: 0 20px 80px rgba(61, 48, 48, 0.065);
 }
 .wish-page__card .eyebrow {
-  margin: 3rem 0 1rem;
+  margin: 0 0 1rem;
 }
 .wish-page__card h1 {
   font-size: clamp(3rem, 8vw, 5.5rem);
