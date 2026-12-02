@@ -65,8 +65,8 @@ export function WishCards({ wishes }: Props) {
         >
           <div aria-live="polite" aria-atomic="true">
             <article className={`wish-card wish-card--tone-${activeIndex % 4}`} key={active.id}>
-              <span className="wish-card__number">
-                Wish {String(activeIndex + 1).padStart(2, '0')}
+              <span className="wish-card__watermark" aria-hidden="true">
+                ♡
               </span>
               <p className="wish-card__message">{active.message}</p>
               <p className="wish-card__sender">— {active.displayName}</p>
