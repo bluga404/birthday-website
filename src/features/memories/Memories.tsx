@@ -118,7 +118,7 @@ export function Memories({ photos, heroTitle, openingNote, token, preview = fals
         <div className="section-heading">
           <p className="eyebrow">TWELVE LITTLE CHAPTERS</p>
           <h2 id="memories-title">A year, one month at a time.</h2>
-          <p>One photograph for every month that brought us closer to this day.</p>
+          <p>One photograph for every month that brought you closer to this day.</p>
         </div>
         {active && (
           <div
