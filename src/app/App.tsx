@@ -263,7 +263,7 @@ export function App() {
     <div className="birthday-site">
       <header className="site-bar">
         <a href={route.view === 'preview' ? '#/preview' : '#/'} className="site-bar__brand">
-          My T&apos;rex Birthday <span aria-hidden="true">✳</span>
+          My T&apos;rex Birthday
         </a>
         <nav aria-label="Birthday sections">
           <a
