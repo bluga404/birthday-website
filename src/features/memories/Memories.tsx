@@ -98,7 +98,7 @@ export function Memories({ photos, heroTitle, openingNote, token, preview = fals
               document.getElementById('memories')?.scrollIntoView({ behavior: 'smooth' });
             }}
           >
-            Walk through our year <span aria-hidden="true">↘</span>
+            Walk through this year <span aria-hidden="true">↘</span>
           </a>
         </div>
         <div className="hero__collage" aria-label="Three opening portraits">

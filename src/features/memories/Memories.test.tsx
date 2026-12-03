@@ -89,7 +89,7 @@ describe('monthly memories', () => {
         preview
       />,
     );
-    fireEvent.click(screen.getByRole('link', { name: /Walk through our year/ }));
+    fireEvent.click(screen.getByRole('link', { name: /Walk through this year/ }));
     expect(window.location.hash).toBe('#/preview');
     expect(scroll).toHaveBeenCalledOnce();
   });

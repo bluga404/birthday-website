@@ -438,10 +438,6 @@ label {
   text-decoration: none;
   white-space: nowrap;
 }
-.site-bar__brand span {
-  color: #bb7b7b;
-  font-family: sans-serif;
-}
 .site-bar nav {
   display: flex;
   align-items: center;
