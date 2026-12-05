@@ -10,7 +10,7 @@ export default defineConfig({
         d1Databases: ['DB'],
         kvNamespaces: ['PHOTOS'],
         bindings: {
-          ALLOWED_ORIGINS: 'https://bluga404.github.io,http://127.0.0.1:5173',
+          ALLOWED_ORIGINS: 'https://little-chapters-2026.pages.dev,http://127.0.0.1:5173',
           RECIPIENT_PASSPHRASE: 'test-recipient-passphrase',
           OWNER_PASSPHRASE: 'test-owner-passphrase',
           INVITE_TOKEN: 'test-invitation',
