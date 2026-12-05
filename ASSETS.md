@@ -1,6 +1,6 @@
 # What to prepare
 
-Put all personal material in the ignored `private/` folder. Nothing from that folder is bundled into either static site or committed to Git.
+Put all personal material in the ignored `private/` folder. Nothing from that folder is bundled into the static site or committed to Git.
 
 ## 15 portrait photos
 

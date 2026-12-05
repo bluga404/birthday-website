@@ -1,7 +1,7 @@
 # Birthday Website Product Requirements Document
 
 - **Status:** In implementation
-- **Last updated:** December 2, 2026
+- **Last updated:** December 5, 2026
 - **Target reveal:** December 7, 2026 at 00:00 Asia/Jakarta (WIB)
 - **Project:** `birthday-website`
 
@@ -13,7 +13,7 @@ The launch succeeds when she can open the link shortly before midnight, watch a 
 
 ### Constraints and non-goals
 
-- Target **$0 ongoing cost**. Keep the default GitHub Pages address for contributors and owner access; use a free neutral Cloudflare Pages address for the recipient and the same Cloudflare account for the private backend.
+- Target **$0 ongoing cost**. Use one free Cloudflare Pages address for the recipient, contributors, and owner, plus the same Cloudflare account for the private backend.
 - Keep the scope realistic for one developer before December 7.
 - No contributor accounts, contributor photo uploads, public gallery, public feedback, ratings, paid domain, yearly countdown reset, or large content-management system.
 - Do not put real photos, private writing, wishes, feedback, passwords, or backend secrets in either static bundle or the public repository.
@@ -80,7 +80,7 @@ The opening photos should form a subtle, staggered grid on wider screens and a c
 
 ## 5. Architecture and deployment model
 
-- **Frontend:** React with Vite, built as static files and published from the `gh-pages` branch to GitHub Pages at `https://bluga404.github.io/birthday-website/` for contributors and owner access. The same source builds with `/` as its base path and deploys by Direct Upload to `https://little-chapters-2026.pages.dev/` for the recipient. The neutral address removes the GitHub username from the shared link, but the repository and browser-delivered code remain public. Use hash-based client navigation so direct entry to contributor and owner views works. Local publish commands run checks and deploy both static copies because the account's billing lock prevents custom GitHub Actions jobs from starting.
+- **Frontend:** React with Vite, built as static files with `/` as its base path and deployed by Direct Upload to `https://little-chapters-2026.pages.dev/` for every role. Use hash-based client navigation so direct entry to contributor and owner views works. The code repository is currently public, and browser-delivered code remains public. Previously shared GitHub Pages links redirect to Cloudflare Pages while preserving the hash route and invitation token; this is compatibility for existing contributors, not a second application deployment.
 - **Backend:** One Cloudflare Worker exposes the REST API, enforces the WIB deadlines and role checks, validates input, and serves protected photos.
 - **Database:** Cloudflare D1 stores wishes, the recipient's reply, photo metadata, and private text content, including the letter and scripture quote.
 - **Photo storage:** Cloudflare KV stores the 15 compressed real photos. The Worker serves them after owner authentication for private preview, or after recipient authentication and the reveal time. The current portraits use WebP to reduce transfer size. The browser may reuse photos in memory during an unlocked visit and preload nearby monthly slides, but protected responses remain uncached on disk. A documented local command uploads or replaces files; there is no image-upload UI in the MVP.
@@ -126,7 +126,7 @@ Use consistent responses for missing credentials, insufficient role, content loc
 
 - Check the reveal and submission cutoff in the Worker on every relevant request. Use server time to anchor the visible countdown; a changed device clock must not unlock content.
 - Rate-limit passphrase attempts and wish submissions. Keep the owner passphrase, invitation secret, and session key strong and distinct. The recipient's date-only passphrase is easier to guess if the date is known; the rate limit reduces automated attempts but does not make that date a strong secret. Rotate secrets if exposed.
-- Restrict cross-origin API access to the GitHub Pages and recipient Cloudflare Pages origins. Treat contributor names and messages as untrusted plain text; never render them as raw HTML or turn submitted URLs into active links.
+- Restrict cross-origin API access to the Cloudflare Pages origin. Keep the old GitHub Pages origin temporarily for contributors with an already loaded page. Treat contributor names and messages as untrusted plain text; never render them as raw HTML or turn submitted URLs into active links.
 - Do not expose photo object keys as publicly retrievable KV URLs. Prevent public caching of protected API and image responses. Keep tokens out of persistent browser storage and logs.
 - Avoid collecting contributor email addresses or adding analytics to the MVP. Explain on the wish form that only the couple will see approved submissions.
 - Provide clear states for empty approved wishes, a missing photo, an expired access token, a leaked or invalid invitation link, an unavailable backend, and a countdown reaching zero while the page remains open. A backend outage must show a retry state, not an unprotected local fallback.
@@ -165,7 +165,7 @@ Use Node 26 LTS as pinned by `.nvmrc`. Choose npm and commit `package-lock.json`
 
 | Date, WIB    | Planned work and gate                                                                                                                                                                                                  |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| December 1–2 | Provision GitHub Pages and Cloudflare free resources; build the Worker, D1 schema, shared-link wish form, and initial static entry. Deploy the contributor form early enough to share it.                              |
+| December 1–2 | Provision Cloudflare free resources; build the Worker, D1 schema, shared-link wish form, and initial static entry. Deploy the contributor form early enough to share it.                                               |
 | December 3   | Complete owner moderation, separate passphrases, role checks, and server-enforced cutoff and reveal.                                                                                                                   |
 | December 4   | Build the three-photo opening and 12-month portrait slider with placeholders; prepare and test the local private upload command.                                                                                       |
 | December 5   | Upload final photos, note, and captions; complete mobile polish and the reply form if launch-critical features are stable. Export a backup.                                                                            |
@@ -181,7 +181,7 @@ Automated checks should cover the submission cutoff, midnight boundary, role sep
 3. The contributor API accepts valid wishes before 22:00 WIB, rejects them at and after the cutoff, and never displays a pending or rejected wish to the recipient.
 4. All three opening portraits and all twelve monthly portraits load through protected media requests; the slider works on a phone and by keyboard.
 5. Only the owner can approve or reject wishes. Once the reply feature ships, only the recipient can save or edit it, and only she and the owner can read it.
-6. Both deployed static bundles and the repository contain no real private photos, private copy, messages, feedback, or secrets.
+6. The deployed static bundle and repository contain no real private photos, private copy, messages, feedback, or secrets.
 7. Approved wishes remain available after December 7; the countdown does not restart. Rejected and unreviewed wishes are removed after the agreed 30-day retention period.
 
 ## Implementation inputs still to be supplied
@@ -192,8 +192,6 @@ Automated checks should cover the submission cutoff, midnight boundary, role sep
 
 ## Technical references
 
-- [GitHub Pages is static hosting](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages); [Pages publication and visibility](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-- [Vite deployment to GitHub Pages](https://vite.dev/guide/static-deploy.html).
 - [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) and [free plan limits](https://developers.cloudflare.com/pages/platform/limits/).
 - [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [D1 pricing and free limits](https://developers.cloudflare.com/d1/platform/pricing/), and [Workers KV pricing and free limits](https://developers.cloudflare.com/kv/platform/pricing/).
 - [OWASP authentication guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) and [XSS prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html).

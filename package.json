@@ -17,8 +17,8 @@
     "db:migrate:local": "wrangler d1 migrations apply birthday-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply birthday-db --remote",
     "deploy:api": "wrangler deploy",
-    "publish:pages": "npm run test && npm run lint && npm run build && node scripts/publish-pages.mjs",
-    "publish:recipient": "npm run test && npm run lint && npm run build && vite build --base / && wrangler pages deploy dist --project-name little-chapters-2026 --branch main",
+    "publish:cloudflare": "npm run test && npm run lint && npm run build && wrangler pages deploy dist --project-name little-chapters-2026 --branch main",
+    "publish:legacy-redirect": "node scripts/publish-legacy-redirect.mjs",
     "prepare:secrets": "node scripts/prepare-secrets.mjs",
     "prepare:links": "node scripts/write-share-links.mjs",
     "deploy:secrets": "node scripts/verify-secrets.mjs && wrangler secret bulk private/secrets.json",
@@ -34,7 +34,7 @@
   "bugs": {
     "url": "https://github.com/bluga404/birthday-website/issues"
   },
-  "homepage": "https://bluga404.github.io/birthday-website/",
+  "homepage": "https://little-chapters-2026.pages.dev/",
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

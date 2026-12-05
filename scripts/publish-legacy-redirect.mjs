@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const projectDir = resolve(import.meta.dirname, '..');
-const distDir = join(projectDir, 'dist');
-if (!existsSync(join(distDir, 'index.html'))) {
-  throw new Error('Build the website before publishing it.');
+const redirectDir = join(projectDir, 'legacy-redirect');
+if (!existsSync(join(redirectDir, 'index.html'))) {
+  throw new Error('The legacy redirect is missing.');
 }
 
 function git(args, options = {}) {
@@ -27,8 +27,8 @@ try {
   for (const entry of readdirSync(checkoutDir)) {
     if (entry !== '.git') rmSync(join(checkoutDir, entry), { recursive: true, force: true });
   }
-  for (const entry of readdirSync(distDir)) {
-    cpSync(join(distDir, entry), join(checkoutDir, entry), { recursive: true });
+  for (const entry of readdirSync(redirectDir)) {
+    cpSync(join(redirectDir, entry), join(checkoutDir, entry), { recursive: true });
   }
   writeFileSync(join(checkoutDir, '.nojekyll'), '');
   git(['add', '-A'], { cwd: checkoutDir });
@@ -36,11 +36,13 @@ try {
   const diff = spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: checkoutDir });
   if (diff.error) throw diff.error;
   if (diff.status === 0) {
-    console.log('GitHub Pages already has this build.');
+    console.log('The GitHub Pages compatibility redirect is already published.');
   } else if (diff.status === 1) {
-    git(['commit', '-m', 'Publish birthday site build'], { cwd: checkoutDir });
+    git(['commit', '-m', 'Redirect legacy birthday links to Cloudflare Pages'], {
+      cwd: checkoutDir,
+    });
     git(['push', 'origin', 'gh-pages'], { cwd: checkoutDir });
-    console.log('GitHub Pages build pushed to gh-pages.');
+    console.log('GitHub Pages compatibility redirect pushed to gh-pages.');
   } else {
     throw new Error('Could not compare the GitHub Pages build.');
   }
